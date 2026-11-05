@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/Items/">
+    <File Path="generate.bat" />
+    <File Path="nameReplace.json" />
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="VpBridge.CodeGen/VpBridge.CodeGen.csproj" />
+  <Project Path="VpBridge.SourceGen/VpBridge.SourceGen.csproj" Id="8d93fb0e-5d7d-41de-b39d-a9f1725c9d75" />
+  <Project Path="VpBridge/VpBridge.csproj" />
+</Solution>

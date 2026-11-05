@@ -1,0 +1,885 @@
+{
+  "members": {
+    "AudioBusBuffers.ChannelBuffers": {
+      "access": "private",
+      "name": "_channelBuffers",
+      "type": "void**"
+    },
+    "BusInfo.Flags": {
+      "type": "BusFlags"
+    },
+    "BusInfo.Name": {
+      "access": "private",
+      "attribute": "[GeneratedConverter(typeof(string))]",
+      "name": "_name"
+    },
+    "Chord.ChordMask": {
+      "type": "ChordMasks"
+    },
+    "DataEvent.Bytes": {
+      "access": "private",
+      "attribute": "[NativeArray(nameof(_size))]",
+      "name": "_bytes"
+    },
+    "DataEvent.Size": {
+      "access": "private",
+      "name": "_size"
+    },
+    "DataEvent.Type": {
+      "type": "DataType"
+    },
+    "DataExchangeBlock.BlockID": "BlockId",
+    "DataExchangeBlock.Data": {
+      "access": "private",
+      "attribute": "[NativeArray(nameof(_size))]",
+      "name": "_data",
+      "type": "byte*"
+    },
+    "DataExchangeBlock.Size": {
+      "access": "private",
+      "name": "_size"
+    },
+    "Event.Flags": {
+      "type": "EventFlags"
+    },
+    "Event.NoteOn": "Content",
+    "Event.Type": {
+      "type": "EventType"
+    },
+    "EventTypes.LegacyMIDICCOutEvent": "LegacyMidiCCOutEvent",
+    "FactoryFlags.kNoFlags": "None",
+    "Flags.kNeedBarPositionMusic": "BarPositionMusic",
+    "Flags.kNeedChord": "Chord",
+    "Flags.kNeedContinousTimeSamples": "ContinousTimeSamples",
+    "Flags.kNeedCycleMusic": "CycleMusic",
+    "Flags.kNeedFrameRate": "FrameRate",
+    "Flags.kNeedProjectTimeMusic": "ProjectTimeMusic",
+    "Flags.kNeedSamplesToNextClock": "SamplesToNextClock",
+    "Flags.kNeedSystemTime": "SystemTime",
+    "Flags.kNeedTempo": "Tempo",
+    "Flags.kNeedTimeSignature": "TimeSignature",
+    "Flags.kNeedTransportState": "TransportState",
+    "FrameRate.Flags": {
+      "type": "FrameRateFlags"
+    },
+    "IAttributeList.getBinary.data": {
+      "attribute": "[MarshalBy(typeof(SpanSizeMarshaller<byte>), CountName = \"sizeInBytes\")]",
+      "type": "out Span<byte>"
+    },
+    "IAttributeList.getBinary.sizeInBytes": null,
+    "IAttributeList.getString.sizeInBytes": null,
+    "IAttributeList.getString.string": {
+      "attribute": "[MarshalBy(typeof(SpanSizeMarshaller<char>), CountName = \"sizeInBytes\")]",
+      "type": "Span<char>"
+    },
+    "IAttributeList.setBinary.data": {
+      "attribute": "[MarshalBy(typeof(ReadOnlySpanSizeMarshaller<byte>), CountName = \"sizeInBytes\")]",
+      "type": "ReadOnlySpan<byte>"
+    },
+    "IAttributeList.setBinary.sizeInBytes": null,
+    "IAttributes.get.attrID": "attrId",
+    "IAttributes.getBinaryData.attrID": "attrId",
+    "IAttributes.getBinaryData.bytes": null,
+    "IAttributes.getBinaryData.data": {
+      "attribute": "[MarshalBy(typeof(SpanSizeMarshaller<byte>), CountName = \"bytes\")]",
+      "type": "Span<byte>"
+    },
+    "IAttributes.getBinaryDataSize.attrID": "attrId",
+    "IAttributes.queue.listID": "listId",
+    "IAttributes.resetQueue.attrID": "attrId",
+    "IAttributes.set.attrID": "attrId",
+    "IAttributes.setBinaryData.attrID": "attrId",
+    "IAttributes.setBinaryData.bytes": null,
+    "IAttributes.setBinaryData.data": {
+      "attribute": "[MarshalBy(typeof(ReadOnlySpanSizeMarshaller<byte>), CountName = \"bytes\")]",
+      "type": "ReadOnlySpan<byte>"
+    },
+    "IAttributes.unqueue.listID": "listId",
+    "IAttributes2.getAttributeID": "GetAttributeId",
+    "IAudioProcessor.canProcessSampleSize.symbolicSampleSize": {
+      "type": "SymbolicSampleSize"
+    },
+    "IAudioProcessor.process.data": {
+      "type": "in ProcessData"
+    },
+    "IAudioProcessor.setBusArrangements.inputs": {
+      "attribute": "[MarshalBy(typeof(ReadOnlySpanCountMarshaller<SpeakerArrangement>), CountName = \"numIns\")]",
+      "type": "ReadOnlySpan<SpeakerArrangement>"
+    },
+    "IAudioProcessor.setBusArrangements.numIns": null,
+    "IAudioProcessor.setBusArrangements.numOuts": null,
+    "IAudioProcessor.setBusArrangements.outputs": {
+      "attribute": "[MarshalBy(typeof(ReadOnlySpanCountMarshaller<SpeakerArrangement>), CountName = \"numOuts\")]",
+      "type": "ReadOnlySpan<SpeakerArrangement>"
+    },
+    "IAutomationState.setAutomationState.state": {
+      "type": "AutomationStates"
+    },
+    "IBStream.read.buffer": {
+      "attribute": "[MarshalBy(typeof(SpanSizeMarshaller<byte>), CountName = \"numBytes\")]",
+      "type": "Span<byte>"
+    },
+    "IBStream.read.numBytes": null,
+    "IBStream.read.numBytesRead": {
+      "type": "NullableRef<int>"
+    },
+    "IBStream.seek.mode": {
+      "type": "StreamSeekMode"
+    },
+    "IBStream.seek.result": {
+      "type": "NullableRef<long>"
+    },
+    "IBStream.tell.pos": {
+      "type": "out long"
+    },
+    "IBStream.write.buffer": {
+      "attribute": "[MarshalBy(typeof(ReadOnlySpanSizeMarshaller<byte>), CountName = \"numBytes\")]",
+      "type": "ReadOnlySpan<byte>"
+    },
+    "IBStream.write.numBytes": null,
+    "IBStream.write.numBytesWritten": {
+      "type": "NullableRef<int>"
+    },
+    "IComponent.getBusInfo.bus": {
+      "type": "out BusInfo"
+    },
+    "IComponentHandler.restartComponent.flags": {
+      "type": "RestartFlags"
+    },
+    "IComponentHandler3.createContextMenu.paramID": {
+      "name": "paramId",
+      "type": "NullableIn<uint>"
+    },
+    "IContextMenu.addItem.item": {
+      "type": "in ContextMenuItem"
+    },
+    "IContextMenu.getItem.item": {
+      "type": "out ContextMenuItem"
+    },
+    "IContextMenu.removeItem.item": {
+      "type": "in ContextMenuItem"
+    },
+    "IContextMenuItem.Flags": {
+      "type": "ContextMenuItemFlags"
+    },
+    "IContextMenuItem.Name": {
+      "access": "private",
+      "attribute": "[GeneratedConverter(typeof(string))]",
+      "name": "_name"
+    },
+    "IDataExchangeHandler.closeQueue.queueID": "queueId",
+    "IDataExchangeHandler.freeBlock.blockID": "blockId",
+    "IDataExchangeHandler.lockBlock.block": {
+      "type": "out DataExchangeBlock"
+    },
+    "IDataExchangeHandler.openQueue.outID": {
+      "name": "outId",
+      "type": "out uint"
+    },
+    "IDataExchangeHandler.openQueue.userContextID": "userContextId",
+    "IDataExchangeReceiver.onDataExchangeBlocksReceived.blocks": {
+      "attribute": "[MarshalBy(typeof(ReadOnlySpanCountMarshaller<DataExchangeBlock>), CountName = \"numBlocks\", CountFront = true)]",
+      "type": "ReadOnlySpan<DataExchangeBlock>"
+    },
+    "IDataExchangeReceiver.onDataExchangeBlocksReceived.numBlocks": null,
+    "IDataExchangeReceiver.onDataExchangeBlocksReceived.userContextID": "userContextId",
+    "IDataExchangeReceiver.queueClosed.userContextID": "userContextId",
+    "IDataExchangeReceiver.queueOpened.dispatchOnBackgroundThread": {
+      "type": "out bool"
+    },
+    "IDataExchangeReceiver.queueOpened.userContextID": "userContextId",
+    "IEditControllerHostEditing.beginEditFromHost.paramID": "paramId",
+    "IEditControllerHostEditing.endEditFromHost.paramID": "paramId",
+    "IEventList.addEvent.e": {
+      "type": "in Event"
+    },
+    "IEventList.getEvent.e": {
+      "type": "out Event"
+    },
+    "IHostApplication.createInstance._iid": {
+      "name": "iid",
+      "type": "in Guid"
+    },
+    "IHostApplication.createInstance.cid": {
+      "type": "in Guid"
+    },
+    "IHostApplication.createInstance.obj": {
+      "type": "out nint"
+    },
+    "IHostApplication.getName.name": {
+      "type": "out String128"
+    },
+    "IInfo.getVariationsInfo.info": {
+      "type": "out ClassificationVariations"
+    },
+    "IInterAppAudioHost.getHostIcon.icon": {
+      "type": "out nint"
+    },
+    "IInterAppAudioHost.getScreenSize.scale": {
+      "type": "out float"
+    },
+    "IInterAppAudioHost.getScreenSize.size": {
+      "type": "out ViewRect"
+    },
+    "IInterAppAudioHost.scheduleEventFromUI.event": {
+      "type": "in Event"
+    },
+    "IKeyswitchController.getKeyswitchInfo.info": {
+      "type": "out KeyswitchInfo"
+    },
+    "IMessage.getAttributes": {
+      "attribute": "[return: MarshalBy(typeof(PointerMarshaller<AttributeList>))]",
+      "type": "AttributeList"
+    },
+    "IMessage.getMessageID": "GetMessageId",
+    "IMessage.setMessageID": "SetMessageId",
+    "IMidiLearn.onLiveMIDIControllerInput": "OnLiveMidiControllerInput",
+    "IMidiMapping2.getMidi1ControllerAssignments.list": {
+      "type": "in NativeArray<Midi1ControllerParamIdAssignment>"
+    },
+    "IMidiMapping2.getMidi2ControllerAssignments.list": {
+      "type": "in NativeArray<Midi2ControllerParamIdAssignment>"
+    },
+    "INoteExpressionController.getNoteExpressionInfo.info": {
+      "type": "out NoteExpressionTypeInfo"
+    },
+    "INoteExpressionPhysicalUIMapping.getPhysicalUIMapping.list": {
+      "type": "in NativeArray<PhysicalUIMap>"
+    },
+    "IParameterChanges.addParameterData": {
+      "attribute": "[return: MarshalBy(typeof(PointerMarshaller<ParamValueQueue>))]",
+      "type": "ParamValueQueue"
+    },
+    "IParameterChanges.getParameterData": {
+      "attribute": "[return: MarshalBy(typeof(PointerMarshaller<ParamValueQueue>))]",
+      "type": "ParamValueQueue"
+    },
+    "IParameterFunctionName.getParameterIDFromFunctionName": "GetParameterIdFromFunctionName",
+    "IParameterFunctionName.getParameterIDFromFunctionName.paramID": "paramId",
+    "IParameterFunctionName.getParameterIDFromFunctionName.unitID": "unitId",
+    "IPlugFrame.resizeView.newSize": {
+      "type": "in ViewRect"
+    },
+    "IPlugView.attached.parent": {
+      "type": "nint"
+    },
+    "IPlugView.checkSizeConstraint.rect": {
+      "type": "ref ViewRect"
+    },
+    "IPlugView.getSize.size": {
+      "type": "out ViewRect"
+    },
+    "IPlugView.onKeyDown.keyCode": {
+      "type": "VirtualKeyCode"
+    },
+    "IPlugView.onKeyDown.modifiers": {
+      "type": "KeyModifier"
+    },
+    "IPlugView.onKeyUp.keyCode": {
+      "type": "VirtualKeyCode"
+    },
+    "IPlugView.onKeyUp.modifiers": {
+      "type": "KeyModifier"
+    },
+    "IPlugView.onSize.newSize": {
+      "type": "in ViewRect"
+    },
+    "IPluginBase.initialize.context": {
+      "type": "IHostApplication"
+    },
+    "IPluginFactory.createInstance._iid": {
+      "name": "iid",
+      "type": "in Guid"
+    },
+    "IPluginFactory.createInstance.cid": {
+      "type": "in Guid"
+    },
+    "IPluginFactory.createInstance.obj": {
+      "type": "out nint"
+    },
+    "IPluginFactory.getClassInfo.info": {
+      "type": "out PClassInfo"
+    },
+    "IPluginFactory.getFactoryInfo.info": {
+      "type": "out PFactoryInfo"
+    },
+    "IPluginFactory2.getClassInfo2.info": {
+      "type": "out PClassInfo2"
+    },
+    "IPluginFactory3.getClassInfoUnicode.info": {
+      "type": "out PClassInfoW"
+    },
+    "IPluginFactory3.setHostContext.context": {
+      "type": "IUnknown"
+    },
+    "IProcessContextRequirements.getProcessContextRequirements": {
+      "type": "ProcessContextRequirementFlags"
+    },
+    "IProgress.start.outID": "outId",
+    "IRemapParamID.getCompatibleParamID": "GetCompatibleParamId",
+    "IRemapParamID.getCompatibleParamID.newParamID": "newParamId",
+    "IRemapParamID.getCompatibleParamID.oldParamID": "oldParamId",
+    "IRemapParamID.getCompatibleParamID.pluginToReplaceUID": "pluginToReplaceUid",
+    "IStreamAttributes.getAttributes": {
+      "attribute": "[return: MarshalBy(typeof(PointerMarshaller<AttributeList>))]",
+      "type": "AttributeList"
+    },
+    "IStreamAttributes.getFileName.name": {
+      "type": "out String128"
+    },
+    "IStreamSeekMode.kIBSeekCur": "Current",
+    "IStreamSeekMode.kIBSeekEnd": "End",
+    "IStreamSeekMode.kIBSeekSet": "Set",
+    "ITestFactory.createTests.context": {
+      "type": "IUnknown"
+    },
+    "ITestPlugProvider.getComponentUID": {
+      "attribute": "[CustomMarshal]",
+      "name": "GetComponentUid"
+    },
+    "ITestPlugProvider.getComponentUID.uid": {
+      "attribute": "[MarshalBy(typeof(FuidMarshaller))]",
+      "type": "out Guid"
+    },
+    "ITestPlugProvider2.getPluginFactory": {
+      "attribute": "[return: MarshalBy(typeof(PointerMarshaller<PluginFactory>))]",
+      "type": "PluginFactory"
+    },
+    "ITransportControl.isActionSupported.action": {
+      "type": "TransportControlAction"
+    },
+    "ITransportControl.requestAction.action": {
+      "type": "TransportControlAction"
+    },
+    "ITransportControl.requestAction.position": {
+      "type": "NullableIn<TransportPosition>"
+    },
+    "IUnitData.unitDataSupported.unitID": "unitId",
+    "IUnitInfo.getProgramInfo.attributeValue": {
+      "type": "out String128"
+    },
+    "IUnitInfo.getProgramListInfo.info": {
+      "type": "out ProgramListInfo"
+    },
+    "IUnitInfo.getProgramName.name": {
+      "type": "out String128"
+    },
+    "IUnitInfo.getProgramPitchName.name": {
+      "type": "out String128"
+    },
+    "IUnitInfo.getUnitByBus.unitId": {
+      "type": "out int"
+    },
+    "IUnitInfo.getUnitInfo.info": {
+      "type": "out UnitInfo"
+    },
+    "IXmlRepresentationController.getXmlRepresentationStream.info": {
+      "type": "in RepresentationInfo"
+    },
+    "KeyswitchInfo.ShortTitle": {
+      "access": "private",
+      "attribute": "[GeneratedConverter(typeof(string))]",
+      "name": "_shortTitle"
+    },
+    "KeyswitchInfo.Title": {
+      "access": "private",
+      "attribute": "[GeneratedConverter(typeof(string))]",
+      "name": "_title"
+    },
+    "KeyswitchTypeIDs.kKeyRangeTypeID": "KeyRangeTypeId",
+    "KeyswitchTypeIDs.kNoteOnKeyswitchTypeID": "NoteOn",
+    "KeyswitchTypeIDs.kOnReleaseKeyswitchTypeID": "OnRelease",
+    "KeyswitchTypeIDs.kOnTheFlyKeyswitchTypeID": "OnTheFly",
+    "Midi2Controller.M2c": null,
+    "NoteExpressionTypeFlags.kAssociatedParameterIDValid": "AssociatedParameterIdValid",
+    "NoteExpressionTypeIDs.kBrightnessTypeID": "BrightnessTypeId",
+    "NoteExpressionTypeIDs.kExpressionTypeID": "ExpressionTypeId",
+    "NoteExpressionTypeIDs.kInvalidTypeID": "InvalidTypeId",
+    "NoteExpressionTypeIDs.kPanTypeID": "PanTypeId",
+    "NoteExpressionTypeIDs.kPhonemeTypeID": "PhonemeTypeId",
+    "NoteExpressionTypeIDs.kTextTypeID": "TextTypeId",
+    "NoteExpressionTypeIDs.kTuningTypeID": "TuningTypeId",
+    "NoteExpressionTypeIDs.kVibratoTypeID": "VibratoTypeId",
+    "NoteExpressionTypeIDs.kVolumeTypeID": "VolumeTypeId",
+    "NoteExpressionTypeInfo.Flags": {
+      "type": "NoteExpressionTypeFlags"
+    },
+    "NoteExpressionTypeInfo.ShortTitle": {
+      "access": "private",
+      "attribute": "[GeneratedConverter(typeof(string))]",
+      "name": "_shortTitle"
+    },
+    "NoteExpressionTypeInfo.Title": {
+      "access": "private",
+      "attribute": "[GeneratedConverter(typeof(string))]",
+      "name": "_title"
+    },
+    "NoteExpressionTypeInfo.Units": {
+      "access": "private",
+      "attribute": "[GeneratedConverter(typeof(string))]",
+      "name": "_units"
+    },
+    "NoteIDUserRange.kNoteIDUserRangeLowerBound": "LowerBound",
+    "NoteIDUserRange.kNoteIDUserRangeUpperBound": "UpperBound",
+    "PClassInfo.Cardinality": {
+      "type": "ClassCardinality"
+    },
+    "PClassInfo.Category": {
+      "access": "private",
+      "attribute": "[GeneratedConverter(typeof(string))]",
+      "name": "_category",
+      "type": "Byte32"
+    },
+    "PClassInfo.Name": {
+      "access": "private",
+      "attribute": "[GeneratedConverter(typeof(string))]",
+      "name": "_name",
+      "type": "Byte64"
+    },
+    "PClassInfo2.Cardinality": {
+      "type": "ClassCardinality"
+    },
+    "PClassInfo2.Category": {
+      "access": "private",
+      "attribute": "[GeneratedConverter(typeof(string))]",
+      "name": "_category",
+      "type": "Byte32"
+    },
+    "PClassInfo2.ClassFlags": {
+      "type": "ComponentFlags"
+    },
+    "PClassInfo2.Name": {
+      "access": "private",
+      "attribute": "[GeneratedConverter(typeof(string))]",
+      "name": "_name",
+      "type": "Byte64"
+    },
+    "PClassInfo2.SdkVersion": {
+      "access": "private",
+      "attribute": "[GeneratedConverter(typeof(string))]",
+      "name": "_sdkVersion",
+      "type": "Byte64"
+    },
+    "PClassInfo2.SubCategories": {
+      "access": "private",
+      "attribute": "[GeneratedConverter(typeof(string))]",
+      "name": "_subCategories",
+      "type": "Byte128"
+    },
+    "PClassInfo2.Vendor": {
+      "access": "private",
+      "attribute": "[GeneratedConverter(typeof(string))]",
+      "name": "_vendor",
+      "type": "Byte64"
+    },
+    "PClassInfo2.Version": {
+      "access": "private",
+      "attribute": "[GeneratedConverter(typeof(string))]",
+      "name": "_version",
+      "type": "Byte64"
+    },
+    "PClassInfoW.Cardinality": {
+      "type": "ClassCardinality"
+    },
+    "PClassInfoW.Category": {
+      "access": "private",
+      "attribute": "[GeneratedConverter(typeof(string))]",
+      "name": "_category",
+      "type": "Byte32"
+    },
+    "PClassInfoW.Name": {
+      "access": "private",
+      "attribute": "[GeneratedConverter(typeof(string))]",
+      "name": "_name",
+      "type": "String64"
+    },
+    "PClassInfoW.SdkVersion": {
+      "access": "private",
+      "attribute": "[GeneratedConverter(typeof(string))]",
+      "name": "_sdkVersion",
+      "type": "String64"
+    },
+    "PClassInfoW.SubCategories": {
+      "access": "private",
+      "attribute": "[GeneratedConverter(typeof(string))]",
+      "name": "_subCategories",
+      "type": "Byte128"
+    },
+    "PClassInfoW.Vendor": {
+      "access": "private",
+      "attribute": "[GeneratedConverter(typeof(string))]",
+      "name": "_vendor",
+      "type": "String64"
+    },
+    "PClassInfoW.Version": {
+      "access": "private",
+      "attribute": "[GeneratedConverter(typeof(string))]",
+      "name": "_version",
+      "type": "String64"
+    },
+    "PFactoryInfo.Email": {
+      "access": "private",
+      "attribute": "[GeneratedConverter(typeof(string))]",
+      "name": "_email",
+      "type": "Byte128"
+    },
+    "PFactoryInfo.Flags": {
+      "type": "FactoryFlags"
+    },
+    "PFactoryInfo.Url": {
+      "access": "private",
+      "attribute": "[GeneratedConverter(typeof(string))]",
+      "name": "_url",
+      "type": "Byte256"
+    },
+    "PFactoryInfo.Vendor": {
+      "access": "private",
+      "attribute": "[GeneratedConverter(typeof(string))]",
+      "name": "_vendor",
+      "type": "Byte64"
+    },
+    "ParameterFlags.kNoFlags": "None",
+    "ParameterInfo.Flags": {
+      "type": "ParameterFlags"
+    },
+    "ParameterInfo.ShortTitle": {
+      "access": "private",
+      "attribute": "[GeneratedConverter(typeof(string))]",
+      "name": "_shortTitle"
+    },
+    "ParameterInfo.Title": {
+      "access": "private",
+      "attribute": "[GeneratedConverter(typeof(string))]",
+      "name": "_title"
+    },
+    "ParameterInfo.Units": {
+      "access": "private",
+      "attribute": "[GeneratedConverter(typeof(string))]",
+      "name": "_units"
+    },
+    "PhysicalUIMap.NoteExpressionTypeID": "NoteExpressionTypeId",
+    "PhysicalUIMap.PhysicalUITypeID": "PhysicalUITypeId",
+    "PhysicalUITypeIDs.kInvalidPUITypeID": "Invalid",
+    "PhysicalUITypeIDs.kPUIPressure": "Pressure",
+    "PhysicalUITypeIDs.kPUITypeCount": "TypeCount",
+    "PhysicalUITypeIDs.kPUIXMovement": "XMovement",
+    "PhysicalUITypeIDs.kPUIYMovement": "YMovement",
+    "ProcessContext.State": {
+      "type": "ProcessContextStates"
+    },
+    "ProcessData.InputEvents": {
+      "type": "EventList"
+    },
+    "ProcessData.InputParameterChanges": {
+      "type": "ParameterChanges"
+    },
+    "ProcessData.Inputs": {
+      "access": "private",
+      "attribute": "[NativeArray(nameof(_numInputs))]",
+      "name": "_inputs"
+    },
+    "ProcessData.NumInputs": {
+      "access": "private",
+      "name": "_numInputs"
+    },
+    "ProcessData.NumOutputs": {
+      "access": "private",
+      "name": "_numOutputs"
+    },
+    "ProcessData.NumSamples": "SampleCount",
+    "ProcessData.OutputEvents": {
+      "type": "EventList"
+    },
+    "ProcessData.OutputParameterChanges": {
+      "type": "ParameterChanges"
+    },
+    "ProcessData.Outputs": {
+      "access": "private",
+      "attribute": "[NativeArray(nameof(_numOutputs))]",
+      "name": "_outputs"
+    },
+    "ProcessData.ProcessContext": {
+      "type": "NullableRef<ProcessContext>"
+    },
+    "ProcessData.ProcessMode": {
+      "type": "ProcessMode"
+    },
+    "ProcessData.SymbolicSampleSize": {
+      "type": "SymbolicSampleSize"
+    },
+    "ProcessSetup.ProcessMode": {
+      "type": "ProcessMode"
+    },
+    "ProcessSetup.SymbolicSampleSize": {
+      "type": "SymbolicSampleSize"
+    },
+    "ProgramListInfo.Name": {
+      "access": "private",
+      "attribute": "[GeneratedConverter(typeof(string))]",
+      "name": "_name"
+    },
+    "RepresentationInfo.Host": {
+      "access": "private",
+      "attribute": "[GeneratedConverter(typeof(string))]",
+      "name": "_host",
+      "type": "Byte64"
+    },
+    "RepresentationInfo.Name": {
+      "access": "private",
+      "attribute": "[GeneratedConverter(typeof(string))]",
+      "name": "_name",
+      "type": "Byte64"
+    },
+    "RepresentationInfo.Vendor": {
+      "access": "private",
+      "attribute": "[GeneratedConverter(typeof(string))]",
+      "name": "_vender",
+      "type": "Byte64"
+    },
+    "RepresentationInfo.Version": {
+      "access": "private",
+      "attribute": "[GeneratedConverter(typeof(string))]",
+      "name": "_version",
+      "type": "Byte64"
+    },
+    "Samples.Samples": "SampleCount",
+    "TransportPosition.P": null,
+    "UnitInfo.Name": {
+      "access": "private",
+      "attribute": "[GeneratedConverter(typeof(string))]",
+      "name": "_name"
+    },
+    "Variations.Variation": {
+      "access": "private",
+      "name": "_variation",
+      "type": "Byte16"
+    }
+  },
+  "types": {
+    "Action": "TransportControlAction",
+    "Adopt": null,
+    "AttrID": {
+      "attribute": "[MarshalBy(typeof(Utf8Marshaller))]",
+      "name": "string"
+    },
+    "AudioBusBuffers": {
+      "access": "public unsafe",
+      "name": "AudioBusBuffers"
+    },
+    "BusDirections": "BusDirection",
+    "BusFlags": {
+      "baseType": "uint",
+      "name": "BusFlags"
+    },
+    "BusIndex": "int",
+    "BusTypes": "BusType",
+    "CString": {
+      "attribute": "[MarshalBy(typeof(Utf8Marshaller))]",
+      "name": "string"
+    },
+    "ChangeMessage": null,
+    "ChannelBuffers": null,
+    "ChordMasks": "ChordMask",
+    "ClassificationVariations": null,
+    "ColorSpec": "uint",
+    "ComponentFlags": {
+      "baseType": "uint"
+    },
+    "ControllerNumbers": {
+      "baseType": "short",
+      "name": "ControllerNumber"
+    },
+    "CtrlNumber": "ControllerNumber",
+    "DataExchangeBlockID": "uint",
+    "DataExchangeQueueID": "uint",
+    "DataExchangeUserContextID": "uint",
+    "DataTypes": {
+      "baseType": "uint",
+      "name": "DataType"
+    },
+    "Destroyer": null,
+    "Direction": null,
+    "Directly": null,
+    "EventFlags": {
+      "baseType": "ushort",
+      "name": "EventFlags"
+    },
+    "EventTypes": {
+      "baseType": "ushort",
+      "name": "EventType"
+    },
+    "FIDString": {
+      "attribute": "[MarshalBy(typeof(Utf8Marshaller))]",
+      "name": "string"
+    },
+    "FReleaser": null,
+    "FUID": "Fuid",
+    "FUnknown": "IUnknown",
+    "FileDescriptor": "int",
+    "Flags": {
+      "baseType": "uint",
+      "name": "ProcessContextRequirementFlags"
+    },
+    "FrameRateFlags": {
+      "baseType": "uint",
+      "name": "FrameRateFlags"
+    },
+    "IAttrID": {
+      "attribute": "[MarshalBy(typeof(Utf8Marshaller))]",
+      "name": "string"
+    },
+    "IAttributeList": {
+      "useStruct": true
+    },
+    "ICloneable": null,
+    "IContextMenuItem": "ContextMenuItem",
+    "ID": "ulong",
+    "IDependent": null,
+    "IErrorContext": null,
+    "IEventList": {
+      "useStruct": true
+    },
+    "IInterAppAudioConnectionNotification": null,
+    "IParamValueQueue": {
+      "useStruct": true
+    },
+    "IParameterChanges": {
+      "useStruct": true
+    },
+    "IPersistent": null,
+    "IPluginCompatibility": null,
+    "IPluginFactory": {
+      "useStruct": true
+    },
+    "IRemapParamID": "IRemapParamId",
+    "ISizeableStream": null,
+    "IStreamSeekMode": "StreamSeekMode",
+    "IString": null,
+    "IUpdateHandler": null,
+    "IVst3ToAAXWrapper": "IVst3ToAaxWrapper",
+    "IVst3ToAUWrapper": "IVst3ToAuwrapper",
+    "IVst3WrapperMPESupport": "IVst3WrapperMpeSupport",
+    "IWaylandFrame": null,
+    "IWaylandHost": null,
+    "Indirectly": null,
+    "IoModes": "IoMode",
+    "Item": "ContextMenuItem",
+    "KeyCode": null,
+    "KeyModifier": {
+      "baseType": "short",
+      "name": "KeyModifier"
+    },
+    "KeyswitchTypeID": "KeyswitchTypeId",
+    "KeyswitchTypeIDs": "KeyswitchTypeId",
+    "KnobModes": {
+      "baseType": "int",
+      "name": "KnobMode"
+    },
+    "LegacyMIDICCOutEvent": "LegacyMidiCCOutEvent",
+    "Masks": {
+      "baseType": "ushort",
+      "name": "ChordMasks"
+    },
+    "MediaTypes": "MediaType",
+    "Midi1ControllerParamIDAssignment": "Midi1ControllerParamIdAssignment",
+    "Midi1ControllerParamIDAssignmentList": null,
+    "Midi2ControllerParamIDAssignment": "Midi2ControllerParamIdAssignment",
+    "Midi2ControllerParamIDAssignmentList": null,
+    "MidiChannel": "byte",
+    "MidiGroup": "byte",
+    "NonDestroyable": null,
+    "NoteExpressionTypeID": "NoteExpressionTypeId",
+    "NoteExpressionTypeIDs": {
+      "baseType": "uint",
+      "name": "NoteExpressionTypeId"
+    },
+    "NoteExpressionValue": "double",
+    "NoteIDUserRange": "NoteIdUserRange",
+    "NoteOn": "EventContent",
+    "Orientation": null,
+    "ParamID": "uint",
+    "ParamValue": "double",
+    "PhysicalUIMapList": null,
+    "PhysicalUITypeID": {
+      "baseType": "uint",
+      "name": "PhysicalUITypeId"
+    },
+    "PhysicalUITypeIDs": {
+      "baseType": "uint",
+      "name": "PhysicalUITypeId"
+    },
+    "PrefetchableSupport": "PrefetchableSupport",
+    "ProcessData": {
+      "access": "public ref",
+      "name": "ProcessData"
+    },
+    "ProcessModes": {
+      "baseType": "int",
+      "name": "ProcessMode"
+    },
+    "ProgramListID": "int",
+    "RefCounted": null,
+    "Sample32": "float",
+    "Sample64": "double",
+    "SampleRate": "double",
+    "ScaleFactor": "float",
+    "StandardColor": null,
+    "StatesAndFlags": {
+      "baseType": "uint",
+      "name": "ProcessContextStates"
+    },
+    "String128": {
+      "name": "String128",
+      "pointerLevel": 1
+    },
+    "SymbolicSampleSizes": "SymbolicSampleSize",
+    "TBool": "bool",
+    "TChar": "char",
+    "TChar*": {
+      "name": "string",
+      "pointerLevel": -1
+    },
+    "TQuarterNotes": "double",
+    "TSamples": "long",
+    "TUID": {
+      "name": "Guid",
+      "pointerLevel": 1
+    },
+    "TimerInterval": "ulong",
+    "UCoord": "int",
+    "UID": null,
+    "UIDPrintStyle": null,
+    "UnitID": "int",
+    "Variations": null,
+    "VirtualKeyCodes": {
+      "access": "never",
+      "name": "VirtualKeyCode"
+    },
+    "bool": "bool",
+    "char16": "char",
+    "char8": "byte",
+    "char8*": {
+      "attribute": "[MarshalBy(typeof(Utf8Marshaller))]",
+      "name": "string",
+      "pointerLevel": -1
+    },
+    "ePrefetchableSupport": {
+      "baseType": "uint",
+      "name": "PrefetchableSupport"
+    },
+    "int16": "short",
+    "int32": "int",
+    "int64": "long",
+    "int8": "sbyte",
+    "tchar": "char",
+    "tchar*": {
+      "name": "string",
+      "pointerLevel": -1
+    },
+    "tresult": "HResult",
+    "uint16": "ushort",
+    "uint32": "uint",
+    "uint64": "ulong",
+    "uint8": "byte"
+  }
+}

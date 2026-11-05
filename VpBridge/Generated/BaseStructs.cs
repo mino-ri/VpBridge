@@ -15,11 +15,10 @@ public partial struct PClassInfo
 
     public ClassCardinality Cardinality;
 
-    [GeneratedConverter(typeof(string))]
-    private Byte32 _category;
+    internal Byte32 _category;
 
     [GeneratedConverter(typeof(string))]
-    private Byte64 _name;
+    internal Byte64 _name;
 }
 
 /// <summary>
@@ -33,7 +32,6 @@ public partial struct PClassInfo2
 
     public ClassCardinality Cardinality;
 
-    [GeneratedConverter(typeof(string))]
     private Byte32 _category;
 
     [GeneratedConverter(typeof(string))]
@@ -41,7 +39,6 @@ public partial struct PClassInfo2
 
     public ComponentFlags ClassFlags;
 
-    [GeneratedConverter(typeof(string))]
     private Byte128 _subCategories;
 
     [GeneratedConverter(typeof(string))]
@@ -65,15 +62,13 @@ public partial struct PClassInfoW
 
     public ClassCardinality Cardinality;
 
-    [GeneratedConverter(typeof(string))]
     private Byte32 _category;
 
     [GeneratedConverter(typeof(string))]
     private String64 _name;
 
-    public uint ClassFlags;
+    public ComponentFlags ClassFlags;
 
-    [GeneratedConverter(typeof(string))]
     private Byte128 _subCategories;
 
     [GeneratedConverter(typeof(string))]

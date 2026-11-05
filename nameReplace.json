@@ -425,13 +425,12 @@
       "type": "ClassCardinality"
     },
     "PClassInfo.Category": {
-      "access": "private",
-      "attribute": "[GeneratedConverter(typeof(string))]",
+      "access": "internal",
       "name": "_category",
       "type": "Byte32"
     },
     "PClassInfo.Name": {
-      "access": "private",
+      "access": "internal",
       "attribute": "[GeneratedConverter(typeof(string))]",
       "name": "_name",
       "type": "Byte64"
@@ -441,7 +440,6 @@
     },
     "PClassInfo2.Category": {
       "access": "private",
-      "attribute": "[GeneratedConverter(typeof(string))]",
       "name": "_category",
       "type": "Byte32"
     },
@@ -462,7 +460,6 @@
     },
     "PClassInfo2.SubCategories": {
       "access": "private",
-      "attribute": "[GeneratedConverter(typeof(string))]",
       "name": "_subCategories",
       "type": "Byte128"
     },
@@ -483,9 +480,11 @@
     },
     "PClassInfoW.Category": {
       "access": "private",
-      "attribute": "[GeneratedConverter(typeof(string))]",
       "name": "_category",
       "type": "Byte32"
+    },
+    "PClassInfoW.ClassFlags": {
+      "type": "ComponentFlags"
     },
     "PClassInfoW.Name": {
       "access": "private",
@@ -501,7 +500,6 @@
     },
     "PClassInfoW.SubCategories": {
       "access": "private",
-      "attribute": "[GeneratedConverter(typeof(string))]",
       "name": "_subCategories",
       "type": "Byte128"
     },

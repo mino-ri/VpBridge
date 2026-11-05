@@ -109,13 +109,28 @@ internal struct Byte16
 
 [StructLayout(LayoutKind.Sequential)]
 [InlineArray(32)]
-internal struct Byte32
+internal struct Byte32 : IEquatable<Byte32>
 {
     private byte _field;
 
     public void CopyFrom(ReadOnlySpan<byte> value) => value.CopyTo(this);
     public void CopyFrom(string value) => Encoding.UTF8.GetBytes(value, this);
     public override readonly string ToString() => (string)this;
+    public readonly bool Equals(Byte32 other) => ((ReadOnlySpan<byte>)this).SequenceEqual(other);
+    public readonly override bool Equals(object? obj) => obj is Byte32 byte32 && Equals(byte32);
+    public readonly override int GetHashCode()
+    {
+        var hashCode = 0;
+        foreach (var item in this)
+        {
+            hashCode = (hashCode, item).GetHashCode();
+        }
+
+        return hashCode;
+    }
+
+    public static bool operator ==(Byte32 left, Byte32 right) => left.Equals(right);
+    public static bool operator !=(Byte32 left, Byte32 right) => !left.Equals(right);
 
     public static implicit operator Byte32(string str)
     {
@@ -155,12 +170,27 @@ internal struct Byte64
 
 [StructLayout(LayoutKind.Sequential)]
 [InlineArray(128)]
-internal struct Byte128
+internal struct Byte128 : IEquatable<Byte128>
 {
     private byte _field;
 
     public void CopyFrom(ReadOnlySpan<byte> value) => value.CopyTo(this);
     public void CopyFrom(string value) => Encoding.UTF8.GetBytes(value, this);
+    public readonly bool Equals(Byte128 other) => ((ReadOnlySpan<byte>)this).SequenceEqual(other);
+    public readonly override bool Equals(object? obj) => obj is Byte128 byte32 && Equals(byte32);
+    public readonly override int GetHashCode()
+    {
+        var hashCode = 0;
+        foreach (var item in this)
+        {
+            hashCode = (hashCode, item).GetHashCode();
+        }
+
+        return hashCode;
+    }
+
+    public static bool operator ==(Byte128 left, Byte128 right) => left.Equals(right);
+    public static bool operator !=(Byte128 left, Byte128 right) => !left.Equals(right);
 
     public static implicit operator Byte128(string str)
     {

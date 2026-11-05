@@ -282,7 +282,7 @@ public partial class ComInterfaceGenerator : IIncrementalGenerator
                 {
                     var countArg = parameter.CountName is null ? "" : $", n_{parameter.CountName}";
                     sb.AppendLine($"            {parameter.Name} = {parameter.Marshaller.FullName}." +
-                        $"{managedOut.Name}(n_{parameter.Name}{countArg}{managedOut.AdditionalArguments});");
+                        $"{managedOut.Name}(n_{parameter.Name}{countArg}{managedOut.AdditionalArguments}){parameter.ManagedType.Bang};");
                 }
             }
             sb.AppendLine("        }");
@@ -293,7 +293,7 @@ public partial class ComInterfaceGenerator : IIncrementalGenerator
                 sb.AppendLine("        {");
                 foreach (var parameter in method.OutParameters)
                 {
-                    sb.AppendLine($"            {parameter.Name} = default;");
+                    sb.AppendLine($"            {parameter.Name} = default{parameter.ManagedType.Bang};");
                 }
                 sb.AppendLine("        }");
             }
@@ -305,7 +305,7 @@ public partial class ComInterfaceGenerator : IIncrementalGenerator
             if (method is { ReturnMarshaller.ManagedOut: { } managedOut })
             {
                 sb.AppendLine($"        return {method.ReturnMarshaller.FullName}." +
-                    $"{managedOut.Name}(__return{managedOut.AdditionalArguments});");
+                    $"{managedOut.Name}(__return{managedOut.AdditionalArguments}){method.ReturnManagedType.Bang};");
             }
             else
             {
@@ -407,16 +407,31 @@ public partial class ComInterfaceGenerator : IIncrementalGenerator
 
         foreach (var parameter in hoistedOutParameters)
         {
-            sb.AppendLine($"        {parameter.ManagedType.FullName} m_{parameter.Name} = default;");
+            sb.AppendLine($"        {parameter.ManagedType.FullName} m_{parameter.Name} = default{parameter.ManagedType.Bang};");
         }
 
         if (method.HasReturnType)
         {
-            sb.AppendLine($"        {method.ReturnManagedType.ParameterString} __return = default;");
+            sb.AppendLine($"        {method.ReturnManagedType.ParameterString} __return = default{method.ReturnManagedType.Bang};");
         }
 
         sb.AppendLine("        try");
         sb.AppendLine("        {");
+        // null 変数検証
+        foreach (var parameter in method.Parameters)
+        {
+            if (!parameter.ManagedType.IsNonNullableReference) continue;
+            if (parameter.NativeType.IsPointer)
+            {
+                sb.AppendLine($"            if ({parameter.Name} == null) throw new ArgumentNullException(nameof({parameter.Name}));");
+            }
+            else if (parameter.NativeType.FullName == "VpBridge.Interop.ComPtr")
+            {
+                sb.AppendLine($"            if ({parameter.Name}.IsNull) throw new ArgumentNullException(nameof({parameter.Name}));");
+            }
+        }
+
+        // 変換
         foreach (var parameter in method.Parameters)
         {
             switch (parameter)
@@ -447,7 +462,7 @@ public partial class ComInterfaceGenerator : IIncrementalGenerator
             first = false;
             if (parameter.HasCustomMarshalling)
             {
-                var parameterSuffix = (parameter.Marshaller?.ManagedIn?.IsDisposable ?? false) ? ".Value" : "";
+                var parameterSuffix = ((parameter.Marshaller?.ManagedIn?.IsDisposable ?? false) ? ".Value" : "") + parameter.ManagedType.Bang;
                 sb.Append(parameter.ManagedType.RefKind switch
                 {
                     RefKind.In => $"in m_{parameter.Name}",

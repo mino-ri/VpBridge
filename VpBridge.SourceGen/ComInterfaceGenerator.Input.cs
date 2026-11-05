@@ -91,6 +91,8 @@ partial class ComInterfaceGenerator : IIncrementalGenerator
         public bool IsPinnable => Kind is SpecialTypeKind.String or SpecialTypeKind.Span or SpecialTypeKind.ReadOnlySpan;
         public bool IsDisposable => Flags.HasFlag(TypeFlags.Disposable);
         public bool IsNonNullableReference => Flags.HasFlag(TypeFlags.NonNullableReference);
+        public bool IsPointer => FullName.EndsWith("*");
+        public string Bang => IsNonNullableReference ? "!" : "";
     }
 
     private enum SpecialTypeKind

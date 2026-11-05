@@ -8,7 +8,7 @@ namespace VpBridge;
 /// See <a href="https://steinbergmedia.github.io/vst3_doc/vstinterfaces/structSteinberg_1_1Vst_1_1AudioBusBuffers.html">GitHub Doc</a>
 /// </summary>
 [StructLayout(LayoutKind.Sequential, Pack = 16)]
-public unsafe partial struct AudioBusBuffers
+public unsafe ref partial struct AudioBusBuffers
 {
 
     public int NumChannels;
@@ -509,10 +509,8 @@ public unsafe ref partial struct ProcessData
 
     private int _numOutputs;
 
-    [NativeArray(nameof(_numInputs))]
     private AudioBusBuffers* _inputs;
 
-    [NativeArray(nameof(_numOutputs))]
     private AudioBusBuffers* _outputs;
 
     public ParameterChanges InputParameterChanges;

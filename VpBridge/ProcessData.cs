@@ -11,7 +11,27 @@ partial struct AudioBusBuffers
 
 partial struct ProcessData
 {
-    public Span<float> GetInputAudioBufferAsFloat32(int busIndex, int channel)
+    public unsafe NativeRefArray<AudioBusBuffers> Inputs
+    {
+        readonly get => new(_inputs, (uint)_numInputs);
+        set
+        {
+            _inputs = value._first;
+            _numInputs = (int)value._count;
+        }
+    }
+
+    public unsafe NativeRefArray<AudioBusBuffers> Outputs
+    {
+        readonly get => new(_outputs, (uint)_numOutputs);
+        set
+        {
+            _outputs = value._first;
+            _numOutputs = (int)value._count;
+        }
+    }
+
+    public readonly Span<float> GetInputAudioBufferAsFloat32(int busIndex, int channel)
     {
         if (SymbolicSampleSize != SymbolicSampleSize.Sample32)
             throw new InvalidOperationException("SymbolicSampleSize must be Sample32.");
@@ -21,7 +41,7 @@ partial struct ProcessData
         return bus.GetBuffer<float>(channel, SampleCount);
     }
 
-    public Span<double> GetInputAudioBufferAsFloat64(int busIndex, int channel)
+    public readonly Span<double> GetInputAudioBufferAsFloat64(int busIndex, int channel)
     {
         if (SymbolicSampleSize != SymbolicSampleSize.Sample64)
             throw new InvalidOperationException("SymbolicSampleSize must be Sample64.");
@@ -31,7 +51,7 @@ partial struct ProcessData
         return bus.GetBuffer<double>(channel, SampleCount);
     }
 
-    public Span<float> GetOutputAudioBufferAsFloat32(int busIndex, int channel)
+    public readonly Span<float> GetOutputAudioBufferAsFloat32(int busIndex, int channel)
     {
         if (SymbolicSampleSize != SymbolicSampleSize.Sample32)
             throw new InvalidOperationException("SymbolicSampleSize must be Sample32.");
@@ -41,7 +61,7 @@ partial struct ProcessData
         return bus.GetBuffer<float>(channel, SampleCount);
     }
 
-    public Span<double> GetOutputAudioBufferAsFloat64(int busIndex, int channel)
+    public readonly Span<double> GetOutputAudioBufferAsFloat64(int busIndex, int channel)
     {
         if (SymbolicSampleSize != SymbolicSampleSize.Sample64)
             throw new InvalidOperationException("SymbolicSampleSize must be Sample64.");
@@ -142,4 +162,19 @@ partial struct EventList
             _index = -1;
         }
     }
+}
+
+partial struct ChordEvent
+{
+    public unsafe readonly string? GetText() => Text == null ? null : new string(Text, 0, TextLen);
+}
+
+partial struct NoteExpressionTextEvent
+{
+    public unsafe readonly string? GetText() => Text == null ? null : new string(Text, 0, checked((int)TextLen));
+}
+
+partial struct ScaleEvent
+{
+    public unsafe readonly string? GetText() => Text == null ? null : new string(Text, 0, TextLen);
 }

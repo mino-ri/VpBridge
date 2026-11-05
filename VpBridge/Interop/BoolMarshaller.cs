@@ -2,7 +2,7 @@ using System.Runtime.CompilerServices;
 
 namespace VpBridge.Interop;
 
-public static class BoolMarshaller
+internal static class BoolMarshaller
 {
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static byte ToNative(bool managed) => (byte)(managed ? 1 : 0);

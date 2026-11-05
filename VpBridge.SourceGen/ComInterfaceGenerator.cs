@@ -64,7 +64,13 @@ public partial class ComInterfaceGenerator : IIncrementalGenerator
             static (node, _) => true,
             GetInputInfo);
 
+        var collected = inputs
+            .Select((input, _) => (input.Namespace, input.TypeName))
+            .Collect()
+            .Select((names, _) => new EquatableArray<(string, string)>(names.OrderBy(s => s).ToArray()));
+
         context.RegisterSourceOutput(inputs, Emit);
+        context.RegisterSourceOutput(collected, EmitRegister);
     }
 
     private static void Emit(SourceProductionContext context, InputInfo input)
@@ -549,5 +555,22 @@ public partial class ComInterfaceGenerator : IIncrementalGenerator
         sb.AppendLine("        }");
 
         sb.AppendLine("    }");
+    }
+
+    private static void EmitRegister(SourceProductionContext context, EquatableArray<(string Namespace, string TypeName)> input)
+    {
+        var registerations = input.Select(names => $"        Register<{names.Namespace}.{names.TypeName}, {names.Namespace}.Native{names.TypeName}, {names.Namespace}.{names.TypeName}Vtbl>();");
+        context.AddSource($"Registrations.g.cs", $$"""
+            namespace VpBridge.Interop;
+
+            partial class ComObjectMarshaller
+            {
+                static ComObjectMarshaller()
+                {
+                    Register<VpBridge.IUnknown, VpBridge.NativeIUnknown, VpBridge.IUnknownVtbl>();
+            {{string.Join("\n", registerations)}}
+                }
+            }
+            """);
     }
 }

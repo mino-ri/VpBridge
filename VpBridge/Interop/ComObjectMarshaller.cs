@@ -254,15 +254,3 @@ internal interface INativeComWrapper<T>
 {
     abstract static T Create(ComPtr comPtr);
 }
-
-// 自動生成コードに移行予定
-partial class ComObjectMarshaller
-{
-    static ComObjectMarshaller()
-    {
-        Register<IUnknown, NativeIUnknown, IUnknownVtbl>();
-
-        // 対応している全ての型を Register する
-        // Register<IEventHandler, NativeIEventHandler, IEventHandlerVtbl>();
-    }
-}

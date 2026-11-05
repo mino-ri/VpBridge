@@ -575,7 +575,6 @@
     },
     "ProcessData.Inputs": {
       "access": "private",
-      "attribute": "[NativeArray(nameof(_numInputs))]",
       "name": "_inputs"
     },
     "ProcessData.NumInputs": {
@@ -595,7 +594,6 @@
     },
     "ProcessData.Outputs": {
       "access": "private",
-      "attribute": "[NativeArray(nameof(_numOutputs))]",
       "name": "_outputs"
     },
     "ProcessData.ProcessContext": {
@@ -663,7 +661,7 @@
       "name": "string"
     },
     "AudioBusBuffers": {
-      "access": "public unsafe",
+      "access": "public unsafe ref",
       "name": "AudioBusBuffers"
     },
     "BusDirections": "BusDirection",

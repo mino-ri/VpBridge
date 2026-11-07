@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace VpBridge;
 
 /// <summary>
@@ -744,4 +746,12 @@ public enum ContextMenuItemFlags : int
     /// Item is a group end
     /// </summary>
     IsGroupEnd = 1 << 4 | IsSeparator,	
+}
+
+public static class SpeakerArrangementExtensions
+{
+    public static int GetChannelCount(this SpeakerArrangement speakerArrangement)
+    {
+        return BitOperations.PopCount((ulong)speakerArrangement);
+    }
 }

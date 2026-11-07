@@ -47,6 +47,12 @@ public readonly struct HResult(uint value) : IEquatable<HResult>
         throw new COMException("An COM exception is thrown.", (int)_value);
     }
 
+    public bool ToBoolOrThrowIfFaild()
+    {
+        ThrowIfFailed();
+        return this == True;
+    }
+
     public override bool Equals(object? obj) => obj is HResult other && _value == other._value;
 
     public override int GetHashCode() => _value.GetHashCode();

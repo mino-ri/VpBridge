@@ -49,7 +49,7 @@ public static class ComRef
     /// Otherwise, simply wraps <paramref name="value"/>.
     /// </summary>
     [return: NotNullIfNotNull(nameof(value))]
-    public static ComRef<T>? Retain<T>(T? value)
+    public static ComRef<T>? Retain<T>(this T? value)
         where T : class, IUnknown
     {
         (value as NativeIUnknown)?.AddRef();

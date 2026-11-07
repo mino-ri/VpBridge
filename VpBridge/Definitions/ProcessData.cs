@@ -178,3 +178,21 @@ partial struct ScaleEvent
 {
     public unsafe readonly string? GetText() => Text == null ? null : new string(Text, 0, TextLen);
 }
+
+partial struct UnitInfo
+{
+    /// <summary>
+    /// Identifier for the top level unit (root)
+    /// </summary>
+    public const int RootUnitId = 0;
+
+    /// <summary>
+    /// Used for the root unit which does not have a parent.
+    /// </summary>
+    public const int NoParentUnitId = -1;
+
+    /// <summary>
+    /// No programs are used in the unit.
+    /// </summary>
+    public const int NoProgramListId = -1;
+}

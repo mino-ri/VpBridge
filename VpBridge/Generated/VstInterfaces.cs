@@ -267,7 +267,7 @@ public partial interface IEditController : IPluginBase
 
     HResult GetParameterInfo(int paramIndex, out ParameterInfo info);
 
-    HResult GetParamStringByValue(uint id, double valueNormalized, out String128 text);
+    HResult GetParamStringByValue(uint id, double valueNormalized, [MarshalBy(typeof(String128Marshaller))] out string text);
 
     HResult GetParamValueByString(uint id, string text, out double valueNormalized);
 
@@ -281,7 +281,7 @@ public partial interface IEditController : IPluginBase
 
     HResult SetComponentHandler(IComponentHandler handler);
 
-    ComRef<IPlugView> CreateView([MarshalBy(typeof(Utf8Marshaller))] string name);
+    ComRef<IPlugView>? CreateView([MarshalBy(typeof(Utf8Marshaller))] string name);
 }
 
 /// <summary>
@@ -337,7 +337,7 @@ public partial interface IEventList : IUnknown
 public partial interface IHostApplication : IUnknown
 {
 
-    HResult GetName(out String128 name);
+    HResult GetName([MarshalBy(typeof(String128Marshaller))] out string name);
 
     HResult CreateInstance(in Guid cid, in Guid iid, out nint obj);
 }
@@ -481,11 +481,13 @@ public partial interface IMidiMapping2 : IUnknown
 
     uint GetNumMidi2ControllerAssignments(BusDirection direction);
 
-    HResult GetMidi2ControllerAssignments(BusDirection direction, in NativeArray<Midi2ControllerParamIdAssignment> list);
+    [CustomMarshal]
+    HResult GetMidi2ControllerAssignments(BusDirection direction, [MarshalBy(typeof(NativeArrayMarshaller<Midi2ControllerParamIdAssignment>))] Span<Midi2ControllerParamIdAssignment> list);
 
     uint GetNumMidi1ControllerAssignments(BusDirection direction);
 
-    HResult GetMidi1ControllerAssignments(BusDirection direction, in NativeArray<Midi1ControllerParamIdAssignment> list);
+    [CustomMarshal]
+    HResult GetMidi1ControllerAssignments(BusDirection direction, [MarshalBy(typeof(NativeArrayMarshaller<Midi1ControllerParamIdAssignment>))] Span<Midi1ControllerParamIdAssignment> list);
 }
 
 /// <summary>
@@ -513,7 +515,8 @@ public partial interface INoteExpressionController : IUnknown
 public partial interface INoteExpressionPhysicalUIMapping : IUnknown
 {
 
-    HResult GetPhysicalUIMapping(int busIndex, short channel, in NativeArray<PhysicalUIMap> list);
+    [CustomMarshal]
+    HResult GetPhysicalUIMapping(int busIndex, short channel, [MarshalBy(typeof(NativeArrayMarshaller<PhysicalUIMap>))] Span<PhysicalUIMap> list);
 }
 
 /// <summary>
@@ -658,7 +661,7 @@ public partial interface IRemapParamId : IUnknown
 public partial interface IStreamAttributes : IUnknown
 {
 
-    HResult GetFileName(out String128 name);
+    HResult GetFileName([MarshalBy(typeof(String128Marshaller))] out string name);
 
     [return: MarshalBy(typeof(PointerMarshaller<AttributeList>))]
     AttributeList GetAttributes();
@@ -764,13 +767,13 @@ public partial interface IUnitInfo : IUnknown
 
     HResult GetProgramListInfo(int listIndex, out ProgramListInfo info);
 
-    HResult GetProgramName(int listId, int programIndex, out String128 name);
+    HResult GetProgramName(int listId, int programIndex, [MarshalBy(typeof(String128Marshaller))] out string name);
 
-    HResult GetProgramInfo(int listId, int programIndex, [MarshalBy(typeof(Utf8Marshaller))] string attributeId, out String128 attributeValue);
+    HResult GetProgramInfo(int listId, int programIndex, [MarshalBy(typeof(Utf8Marshaller))] string attributeId, [MarshalBy(typeof(String128Marshaller))] out string attributeValue);
 
     HResult HasProgramPitchNames(int listId, int programIndex);
 
-    HResult GetProgramPitchName(int listId, int programIndex, short midiPitch, out String128 name);
+    HResult GetProgramPitchName(int listId, int programIndex, short midiPitch, [MarshalBy(typeof(String128Marshaller))] out string name);
 
     int GetSelectedUnit();
 

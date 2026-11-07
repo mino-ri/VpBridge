@@ -80,3 +80,17 @@ internal unsafe static class UnicodeMarshaller
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static string? ToManaged(char* native) => native == null ? null : new string(native);
 }
+
+internal static class String128Marshaller
+{
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static string ToManaged(in String128 native) => native;
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static String128 ToNative(string managed)
+    {
+        String128 native = default;
+        native.CopyFrom(managed);
+        return native;
+    }
+}

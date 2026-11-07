@@ -188,6 +188,14 @@
       "type": "out bool"
     },
     "IDataExchangeReceiver.queueOpened.userContextID": "userContextId",
+    "IEditController.createView": {
+      "type": "ComRef<IPlugView>?"
+    },
+    "IEditController.getParamStringByValue.string": {
+      "attribute": "[MarshalBy(typeof(String128Marshaller))]",
+      "name": "text",
+      "type": "out string"
+    },
     "IEditControllerHostEditing.beginEditFromHost.paramID": "paramId",
     "IEditControllerHostEditing.endEditFromHost.paramID": "paramId",
     "IEventList.addEvent.e": {
@@ -207,7 +215,8 @@
       "type": "out nint"
     },
     "IHostApplication.getName.name": {
-      "type": "out String128"
+      "attribute": "[MarshalBy(typeof(String128Marshaller))]",
+      "type": "out string"
     },
     "IInfo.getVariationsInfo.info": {
       "type": "out ClassificationVariations"
@@ -234,17 +243,29 @@
     "IMessage.getMessageID": "GetMessageId",
     "IMessage.setMessageID": "SetMessageId",
     "IMidiLearn.onLiveMIDIControllerInput": "OnLiveMidiControllerInput",
+    "IMidiMapping2.getMidi1ControllerAssignments": {
+      "attribute": "[CustomMarshal]"
+    },
     "IMidiMapping2.getMidi1ControllerAssignments.list": {
-      "type": "in NativeArray<Midi1ControllerParamIdAssignment>"
+      "attribute": "[MarshalBy(typeof(NativeArrayMarshaller<Midi1ControllerParamIdAssignment>))]",
+      "type": "Span<Midi1ControllerParamIdAssignment>"
+    },
+    "IMidiMapping2.getMidi2ControllerAssignments": {
+      "attribute": "[CustomMarshal]"
     },
     "IMidiMapping2.getMidi2ControllerAssignments.list": {
-      "type": "in NativeArray<Midi2ControllerParamIdAssignment>"
+      "attribute": "[MarshalBy(typeof(NativeArrayMarshaller<Midi2ControllerParamIdAssignment>))]",
+      "type": "Span<Midi2ControllerParamIdAssignment>"
     },
     "INoteExpressionController.getNoteExpressionInfo.info": {
       "type": "out NoteExpressionTypeInfo"
     },
+    "INoteExpressionPhysicalUIMapping.getPhysicalUIMapping": {
+      "attribute": "[CustomMarshal]"
+    },
     "INoteExpressionPhysicalUIMapping.getPhysicalUIMapping.list": {
-      "type": "in NativeArray<PhysicalUIMap>"
+      "attribute": "[MarshalBy(typeof(NativeArrayMarshaller<PhysicalUIMap>))]",
+      "type": "Span<PhysicalUIMap>"
     },
     "IParameterChanges.addParameterData": {
       "attribute": "[return: MarshalBy(typeof(PointerMarshaller<ParamValueQueue>))]",
@@ -325,7 +346,8 @@
       "type": "AttributeList"
     },
     "IStreamAttributes.getFileName.name": {
-      "type": "out String128"
+      "attribute": "[MarshalBy(typeof(String128Marshaller))]",
+      "type": "out string"
     },
     "IStreamSeekMode.kIBSeekCur": "Current",
     "IStreamSeekMode.kIBSeekEnd": "End",
@@ -356,16 +378,19 @@
     },
     "IUnitData.unitDataSupported.unitID": "unitId",
     "IUnitInfo.getProgramInfo.attributeValue": {
-      "type": "out String128"
+      "attribute": "[MarshalBy(typeof(String128Marshaller))]",
+      "type": "out string"
     },
     "IUnitInfo.getProgramListInfo.info": {
       "type": "out ProgramListInfo"
     },
     "IUnitInfo.getProgramName.name": {
-      "type": "out String128"
+      "attribute": "[MarshalBy(typeof(String128Marshaller))]",
+      "type": "out string"
     },
     "IUnitInfo.getProgramPitchName.name": {
-      "type": "out String128"
+      "attribute": "[MarshalBy(typeof(String128Marshaller))]",
+      "type": "out string"
     },
     "IUnitInfo.getUnitByBus.unitId": {
       "type": "out int"

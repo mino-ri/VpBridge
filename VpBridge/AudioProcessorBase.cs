@@ -9,7 +9,7 @@ public abstract class AudioProcessorBase : AudioComponentBase, IAudioProcessor, 
     public virtual uint TailSamples => 0;
     public virtual ProcessContextRequirementFlags ProcessContextRequirements => ProcessContextRequirementFlags.None;
 
-    protected abstract void OnSetupProcessing(in ProcessSetup processSetup);
+    protected abstract void OnSetup(in ProcessSetup processSetup);
     protected abstract void Process(in ProcessData data);
 
     public bool IsProcessing { get; private set; }

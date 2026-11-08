@@ -75,4 +75,9 @@ internal unsafe class NativeIUnknown : IUnknown, INativeComWrapper<NativeIUnknow
 
         if (shouldReleaseNative) _comPtr.Release();
     }
+
+    public bool IsSameRef(NativeIUnknown other)
+    {
+        return _comPtr == other._comPtr;
+    }
 }

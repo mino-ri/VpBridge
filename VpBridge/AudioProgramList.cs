@@ -14,8 +14,3 @@ public interface IAudioProgramList
 
     bool TryGetProgramInfo(int programIndex, string attributeId, out string attributeValue);
 }
-
-// TODO: デフォルト実装を提供
-public class AudioProgramList
-{
-}

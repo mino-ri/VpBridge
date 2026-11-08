@@ -6,9 +6,9 @@ public abstract class AudioPluginBase : IPluginBase, IConnectionPoint
     private ComRef<IConnectionPoint>? _peerConnection = null;
     protected IHostApplication Host => _host.Value;
 
-    protected abstract void Initialize(IHostApplication context);
+    protected virtual void Initialize(IHostApplication context) { }
 
-    protected abstract void Terminate();
+    protected virtual void Terminate() { }
 
     protected bool SendMessage(IMessage message)
     {
@@ -46,9 +46,9 @@ public abstract class AudioPluginBase : IPluginBase, IConnectionPoint
 
     HResult IConnectionPoint.Disconnect(IConnectionPoint other)
     {
-        if (_peerConnection?.Value != other) return HResult.False;
+        if (other.IsSameRef(_peerConnection?.Value)) return HResult.False;
 
-        _peerConnection.Dispose();
+        _peerConnection!.Dispose();
         _peerConnection = null;
         return HResult.True;
     }

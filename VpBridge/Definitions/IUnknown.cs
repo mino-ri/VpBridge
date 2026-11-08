@@ -33,4 +33,17 @@ public static class IUnknownExtensions
         result = ComRef.Retain(self as T);
         return result is not null;
     }
+
+    /// <summary>
+    /// Determines whether the references to two objects are equal.
+    /// Note that even if the addresses of the native objects are identical, the references to the managed objects may differ.
+    /// Use this function to compare two objects that might be native objects.
+    /// </summary>
+    public static bool IsSameRef(this IUnknown? self, IUnknown? other)
+    {
+        return self == other ||
+            self is NativeIUnknown nativeSelf &&
+            other is NativeIUnknown nativeOther &&
+            nativeSelf.IsSameRef(nativeOther);
+    }
 }

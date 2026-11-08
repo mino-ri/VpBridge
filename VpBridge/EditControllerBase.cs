@@ -46,30 +46,30 @@ public abstract class EditControllerBase : AudioPluginBase, IEditController, IEd
             : throw new InvalidOperationException("Failed to create the message.");
     }
 
-    protected void BeginEdit(uint parameterId)
+    public void BeginEdit(uint parameterId)
     {
         if (_handler is null) throw new InvalidOperationException("The object is not initialized.");
         _handler.Value.BeginEdit(parameterId).ThrowIfFailed();
     }
 
-    protected void EndEdit(uint parameterId)
+    public void EndEdit(uint parameterId)
     {
         if (_handler is null) throw new InvalidOperationException("The object is not initialized.");
         _handler.Value.EndEdit(parameterId).ThrowIfFailed();
     }
 
-    protected void PerformEdit(uint parameterId, double normalizedValue)
+    public void PerformEdit(uint parameterId, double normalizedValue)
     {
         if (_handler is null) throw new InvalidOperationException("The object is not initialized.");
         _handler.Value.PerformEdit(parameterId, normalizedValue).ThrowIfFailed();
     }
 
-    protected void BeginGroupEdit()
+    public void BeginGroupEdit()
     {
         _handler2?.Value.StartGroupEdit().ThrowIfFailed();
     }
 
-    protected void EndGroupEdit()
+    public void EndGroupEdit()
     {
         _handler2?.Value.FinishGroupEdit().ThrowIfFailed();
     }

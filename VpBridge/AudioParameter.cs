@@ -3,7 +3,7 @@ using System.Globalization;
 namespace VpBridge;
 
 /// <summary>
-/// Represents a audio parameter for <see cref="EditControllerBase"/>.
+/// Represents an audio parameter for <see cref="EditControllerBase"/>.
 /// </summary>
 public interface IAudioParameter
 {
@@ -76,6 +76,10 @@ public interface IAudioParameter<T> : IAudioParameter
 /// <param name="normalizedValue">Value after the change.</param>
 public delegate void ParameterChangedEventHandler(AudioParameter sender, double normalizedValue);
 
+/// <summary>
+/// Provides a base implementation of <see cref="IAudioParameter"/> for <see cref="VpBridge.AudioModel"/>.
+/// The parameter is registered to <see cref="AudioModel"/> when constructed.
+/// </summary>
 public abstract class AudioParameter : IAudioParameter
 {
     private readonly ParameterInfo _parameterInfo;
@@ -113,6 +117,7 @@ public abstract class AudioParameter : IAudioParameter
     /// <summary>
     /// Plain value for display and standard usage.
     /// When this value is changed, <see cref="IComponentHandler.PerformEdit(uint, double)"/> is called.
+    /// Call <see cref="BeginEdit"/> before changing this value from the user interface.
     /// </summary>
     public double PlainValue
     {
@@ -123,16 +128,31 @@ public abstract class AudioParameter : IAudioParameter
             if (_normalizedValue != newNormalized)
             {
                 ((IAudioParameter)this).NormalizedValue = newNormalized;
-                AudioModel.PreferEdit(this, newNormalized);
+                AudioModel.PerformEdit(this, newNormalized);
             }
         }
     }
 
     /// <summary>
-    /// Called when an <see cref="IAudioParameter.NormalizedValue"/> or <see cref="PlainValue"/> is changed.
+    /// Occurs when <see cref="IAudioParameter.NormalizedValue"/> or <see cref="PlainValue"/> is changed.
     /// </summary>
     public event ParameterChangedEventHandler? ValueChanged;
 
+    /// <summary>
+    /// Initializes a new parameter and registers it to the root unit of <paramref name="audioUnit"/>.
+    /// </summary>
+    ///
+    /// <param name="audioUnit">The unit that contains the parameter.</param>
+    /// <param name="id">Parameter identifier.</param>
+    /// <param name="title">Parameter title.</param>
+    /// <param name="defaultPlainValue">Default plain value.</param>
+    ///
+    /// <param name="shortTitle">Short parameter title.</param>
+    /// <param name="units">Unit label of the value (for example, "dB").</param>
+    /// <param name="stepCount">Number of discrete steps. 0 for a continuous parameter.</param>
+    /// <param name="flags">Parameter flags.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="audioUnit"/> is null.</exception>
+    /// <exception cref="ArgumentException">A parameter with the same <paramref name="id"/> is already registered.</exception>
     protected AudioParameter(
         AudioUnit audioUnit,
         uint id,
@@ -163,21 +183,21 @@ public abstract class AudioParameter : IAudioParameter
     }
 
     /// <summary>
-    /// Begin editting.
+    /// Begins editing.
     /// <see cref="IComponentHandler.BeginEdit(uint)"/> is called.
     /// </summary>
     /// <returns>
     /// If the value change completes immediately, dispose this object after the value has been changed.
     /// Otherwise, call <see cref="EndEdit"/> later.
     /// </returns>
-    public AudioParameterEditting BeginEdit()
+    public AudioParameterEditing BeginEdit()
     {
         AudioModel.BeginEdit(this);
         return new(this);
     }
 
     /// <summary>
-    /// End editting.
+    /// Ends editing.
     /// <see cref="IComponentHandler.EndEdit(uint)"/> is called.
     /// </summary>
     public void EndEdit()
@@ -217,7 +237,7 @@ public abstract class AudioParameter : IAudioParameter
 /// <summary>
 /// When disposing, calls <see cref="AudioParameter.EndEdit"/>.
 /// </summary>
-public readonly ref struct AudioParameterEditting(AudioParameter parameter)
+public readonly ref struct AudioParameterEditing(AudioParameter parameter)
 {
     /// <summary>
     /// Calls <see cref="AudioParameter.EndEdit"/>.
@@ -228,6 +248,20 @@ public readonly ref struct AudioParameterEditting(AudioParameter parameter)
     }
 }
 
+/// <summary>
+/// Represents a continuous parameter whose plain value is linearly mapped from [<paramref name="minimum"/>, <paramref name="maximum"/>] to [0, 1].
+/// </summary>
+///
+/// <param name="audioUnit">The unit that contains the parameter.</param>
+/// <param name="id">Parameter identifier.</param>
+/// <param name="title">Parameter title.</param>
+/// <param name="defaultPlainValue">Default plain value.</param>
+/// <param name="minimum">Minimum plain value.</param>
+/// <param name="maximum">Maximum plain value.</param>
+///
+/// <param name="shortTitle">Short parameter title.</param>
+/// <param name="units">Unit label of the value (for example, "dB").</param>
+/// <param name="flags">Parameter flags.</param>
 public abstract class ContinuousAudioParameter(
     AudioUnit audioUnit,
     uint id,
@@ -272,6 +306,9 @@ public abstract class ContinuousAudioParameter(
     }
 }
 
+/// <summary>
+/// Represents a discrete parameter whose plain value is quantized into <see cref="StepCount"/> steps between <see cref="Minimum"/> and <see cref="Maximum"/>.
+/// </summary>
 public abstract class DiscreteAudioParameter : AudioParameter, IAudioParameter<double>
 {
     private readonly double _coefficient;
@@ -292,6 +329,22 @@ public abstract class DiscreteAudioParameter : AudioParameter, IAudioParameter<d
     /// </summary>
     public int StepCount { get; }
 
+    /// <summary>
+    /// Initializes a new discrete parameter.
+    /// </summary>
+    ///
+    /// <param name="audioUnit">The unit that contains the parameter.</param>
+    /// <param name="id">Parameter identifier.</param>
+    /// <param name="title">Parameter title.</param>
+    /// <param name="defaultPlainValue">Default plain value.</param>
+    /// <param name="minimum">Minimum plain value.</param>
+    /// <param name="maximum">Maximum plain value.</param>
+    /// <param name="stepCount">Number of discrete steps. Must be positive.</param>
+    ///
+    /// <param name="shortTitle">Short parameter title.</param>
+    /// <param name="units">Unit label of the value (for example, "dB").</param>
+    /// <param name="flags">Parameter flags.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="stepCount"/> is zero or negative.</exception>
     public DiscreteAudioParameter(
         AudioUnit audioUnit,
         uint id,
@@ -332,6 +385,18 @@ public abstract class DiscreteAudioParameter : AudioParameter, IAudioParameter<d
     }
 }
 
+/// <summary>
+/// Represents an on/off parameter. The normalized value is 0 for off and 1 for on.
+/// </summary>
+///
+/// <param name="audioUnit">The unit that contains the parameter.</param>
+/// <param name="id">Parameter identifier.</param>
+/// <param name="title">Parameter title.</param>
+/// <param name="defaultPlainValue">Default value.</param>
+///
+/// <param name="shortTitle">Short parameter title.</param>
+/// <param name="units">Unit label of the value (for example, "dB").</param>
+/// <param name="flags">Parameter flags.</param>
 public abstract class BoolAudioParameter(
     AudioUnit audioUnit,
     uint id,
@@ -374,6 +439,9 @@ public abstract class BoolAudioParameter(
     }
 }
 
+/// <summary>
+/// Represents a parameter that selects one string from a list. The plain value is the index of the selected string.
+/// </summary>
 public abstract class StringListAudioParameter : AudioParameter, IAudioParameter<string>
 {
     private readonly string[] _list;
@@ -383,6 +451,21 @@ public abstract class StringListAudioParameter : AudioParameter, IAudioParameter
     /// </summary>
     public ReadOnlySpan<string> List => _list;
 
+    /// <summary>
+    /// Initializes a new string list parameter.
+    /// </summary>
+    ///
+    /// <param name="audioUnit">The unit that contains the parameter.</param>
+    /// <param name="id">Parameter identifier.</param>
+    /// <param name="title">Parameter title.</param>
+    /// <param name="list">The choice list. Must contain two or more elements.</param>
+    /// <param name="defaultIndex">Index of the default choice.</param>
+    ///
+    /// <param name="shortTitle">Short parameter title.</param>
+    /// <param name="units">Unit label of the value (for example, "dB").</param>
+    /// <param name="flags">Parameter flags.</param>
+    /// <exception cref="ArgumentException"><paramref name="list"/> contains fewer than two elements.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="defaultIndex"/> is out of range.</exception>
     public StringListAudioParameter(
         AudioUnit audioUnit,
         uint id,

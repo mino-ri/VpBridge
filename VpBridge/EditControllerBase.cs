@@ -2,43 +2,130 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace VpBridge;
 
+/// <summary>
+/// Provides a base implementation of an edit controller
+/// (<see cref="IEditController"/>, <see cref="IEditController2"/>, <see cref="IMidiMapping"/>, <see cref="IMidiMapping2"/> and <see cref="IUnitInfo"/>).
+/// </summary>
 public abstract class EditControllerBase : AudioPluginBase, IEditController, IEditController2, IMidiMapping, IMidiMapping2, IUnitInfo
 {
     private ComRef<IComponentHandler>? _handler = null;
     private ComRef<IComponentHandler2>? _handler2 = null;
     private IAudioUnit? _selectedUnit;
 
+    /// <summary>
+    /// Gets the parameters exposed to the host, keyed by parameter identifier.
+    /// </summary>
     protected abstract IContainer<uint, IAudioParameter> Parameters { get; }
+    /// <summary>
+    /// Gets the program lists exposed to the host, keyed by program list identifier.
+    /// </summary>
     protected abstract IContainer<int, IAudioProgramList> ProgramLists { get; }
+    /// <summary>
+    /// Gets the units exposed to the host, keyed by unit identifier.
+    /// </summary>
     protected abstract IContainer<int, IAudioUnit> Units { get; }
 
+    /// <summary>
+    /// Called when the host restores the controller-specific state.
+    /// </summary>
+    /// <param name="state">The stream to read the state from.</param>
     protected virtual void SetState(IBStream state) { }
+    /// <summary>
+    /// Called when the host saves the controller-specific state.
+    /// </summary>
+    /// <param name="state">The stream to write the state to.</param>
     protected virtual void GetState(IBStream state) { }
+    /// <summary>
+    /// Called when the host passes the state of the audio processor component, so that the controller can synchronize with it.
+    /// </summary>
+    /// <param name="state">The stream written by the audio processor component.</param>
     protected virtual void SetComponentState(IBStream state) { }
+    /// <summary>
+    /// Creates an editor view.
+    /// </summary>
+    /// <param name="name">The name of the view type.</param>
+    /// <returns>A new view, or <see langword="null"/> if not supported. The default implementation returns <see langword="null"/>.</returns>
     protected virtual IPlugView? CreateView(string name) => null;
 
+    /// <summary>
+    /// Gets the assignments of MIDI 1.0 controllers to parameters.
+    /// </summary>
+    /// <param name="direction">The bus direction.</param>
+    /// <returns>The assignments. The default implementation returns an empty span.</returns>
     protected virtual ReadOnlySpan<Midi1ControllerParamIdAssignment> GetControllerAssignments(BusDirection direction) => [];
+    /// <summary>
+    /// Gets the assignments of MIDI 2.0 controllers to parameters.
+    /// </summary>
+    /// <param name="direction">The bus direction.</param>
+    /// <returns>The assignments. The default implementation returns an empty span.</returns>
     protected virtual ReadOnlySpan<Midi2ControllerParamIdAssignment> GetMidi2ControllerAssignments(BusDirection direction) => [];
+    /// <summary>
+    /// Gets the parameter assigned to a MIDI controller.
+    /// </summary>
+    /// <param name="busIndex">The index of the event bus.</param>
+    /// <param name="channel">The MIDI channel.</param>
+    /// <param name="midiControllerNumber">The MIDI controller number.</param>
+    /// <param name="parameterId">When this method returns <see langword="true"/>, contains the identifier of the assigned parameter.</param>
+    /// <returns><see langword="true"/> if a parameter is assigned; otherwise, <see langword="false"/>. The default implementation returns <see langword="false"/>.</returns>
     protected virtual bool TryGetMidiControllerAssignment(int busIndex, short channel, ControllerNumber midiControllerNumber, out uint parameterId)
     {
         parameterId = 0;
         return false;
     }
+    /// <summary>
+    /// Opens the about box.
+    /// </summary>
+    /// <param name="onlyCheck">If <see langword="true"/>, only checks whether an about box is supported.</param>
+    /// <returns><see langword="true"/> if supported (and opened); otherwise, <see langword="false"/>. The default implementation returns <see langword="false"/>.</returns>
     protected virtual bool TryOpenAboutBox(bool onlyCheck) => false;
+    /// <summary>
+    /// Opens the help.
+    /// </summary>
+    /// <param name="onlyCheck">If <see langword="true"/>, only checks whether help is supported.</param>
+    /// <returns><see langword="true"/> if supported (and opened); otherwise, <see langword="false"/>. The default implementation returns <see langword="false"/>.</returns>
     protected virtual bool TryOpenHelp(bool onlyCheck) => false;
 
+    /// <summary>
+    /// Called when the host selects a different unit.
+    /// </summary>
+    /// <param name="before">The previously selected unit, or <see langword="null"/> if no unit has been selected.</param>
+    /// <param name="after">The newly selected unit.</param>
     protected virtual void OnUnitSelected(IAudioUnit? before, IAudioUnit after) { }
 
+    /// <summary>
+    /// Gets the unit assigned to a bus and channel.
+    /// </summary>
+    /// <param name="type">The media type of the bus.</param>
+    /// <param name="dir">The direction of the bus.</param>
+    /// <param name="busIndex">The index of the bus.</param>
+    /// <param name="channel">The channel index.</param>
+    /// <param name="unitId">When this method returns <see langword="true"/>, contains the identifier of the assigned unit.</param>
+    /// <returns><see langword="true"/> if a unit is assigned; otherwise, <see langword="false"/>. The default implementation returns <see langword="false"/>.</returns>
     protected virtual bool TryGetUnitByBus(MediaType type, BusDirection dir, int busIndex, int channel, out int unitId)
     {
         unitId = default;
         return false;
     }
 
-    protected virtual bool TrySetSetUnitProgramData(int listOrUnitId, int programIndex, IBStream data) => false;
+    /// <summary>
+    /// Receives preset data for a program of a program list or a unit.
+    /// </summary>
+    /// <param name="listOrUnitId">The identifier of the program list or the unit.</param>
+    /// <param name="programIndex">The index of the program.</param>
+    /// <param name="data">The stream to read the preset data from.</param>
+    /// <returns><see langword="true"/> if the data was accepted; otherwise, <see langword="false"/>. The default implementation returns <see langword="false"/>.</returns>
+    protected virtual bool TrySetUnitProgramData(int listOrUnitId, int programIndex, IBStream data) => false;
 
+    /// <summary>
+    /// Gets the knob mode set by the host.
+    /// </summary>
     protected KnobMode HostKnobMode { get; private set; }
 
+    /// <summary>
+    /// Creates a new message by the host, to be sent with <see cref="AudioPluginBase.SendMessage(IMessage)"/>.
+    /// </summary>
+    /// <returns>A reference to the new message. Make sure to dispose it.</returns>
+    /// <exception cref="InvalidOperationException">The host failed to create the message.</exception>
     protected ComRef<IMessage> CreateMessage()
     {
         return Host.CreateInstance<IMessage>(out var message)
@@ -46,39 +133,71 @@ public abstract class EditControllerBase : AudioPluginBase, IEditController, IEd
             : throw new InvalidOperationException("Failed to create the message.");
     }
 
+    /// <summary>
+    /// Notifies the host that editing of a parameter begins.
+    /// </summary>
+    /// <param name="parameterId">The identifier of the parameter.</param>
+    /// <exception cref="InvalidOperationException">The component handler has not been set by the host.</exception>
     public void BeginEdit(uint parameterId)
     {
         if (_handler is null) throw new InvalidOperationException("The object is not initialized.");
         _handler.Value.BeginEdit(parameterId).ThrowIfFailed();
     }
 
+    /// <summary>
+    /// Notifies the host that editing of a parameter ends.
+    /// </summary>
+    /// <param name="parameterId">The identifier of the parameter.</param>
+    /// <exception cref="InvalidOperationException">The component handler has not been set by the host.</exception>
     public void EndEdit(uint parameterId)
     {
         if (_handler is null) throw new InvalidOperationException("The object is not initialized.");
         _handler.Value.EndEdit(parameterId).ThrowIfFailed();
     }
 
+    /// <summary>
+    /// Notifies the host that a parameter value has been changed.
+    /// Call this between <see cref="BeginEdit(uint)"/> and <see cref="EndEdit(uint)"/>.
+    /// </summary>
+    /// <param name="parameterId">The identifier of the parameter.</param>
+    /// <param name="normalizedValue">The new normalized value.</param>
+    /// <exception cref="InvalidOperationException">The component handler has not been set by the host.</exception>
     public void PerformEdit(uint parameterId, double normalizedValue)
     {
         if (_handler is null) throw new InvalidOperationException("The object is not initialized.");
         _handler.Value.PerformEdit(parameterId, normalizedValue).ThrowIfFailed();
     }
 
+    /// <summary>
+    /// Notifies the host that a group of parameter edits begins.
+    /// Has no effect if the host does not support <see cref="IComponentHandler2"/>.
+    /// </summary>
     public void BeginGroupEdit()
     {
         _handler2?.Value.StartGroupEdit().ThrowIfFailed();
     }
 
+    /// <summary>
+    /// Notifies the host that a group of parameter edits ends.
+    /// Has no effect if the host does not support <see cref="IComponentHandler2"/>.
+    /// </summary>
     public void EndGroupEdit()
     {
         _handler2?.Value.FinishGroupEdit().ThrowIfFailed();
     }
 
+    /// <summary>
+    /// Notifies the host whether the plugin state has unsaved changes.
+    /// Has no effect if the host does not support <see cref="IComponentHandler2"/>.
+    /// </summary>
+    /// <param name="state"><see langword="true"/> if there are unsaved changes; otherwise, <see langword="false"/>.</param>
     protected void SetDirty(bool state)
     {
         _handler2?.Value.SetDirty(state).ThrowIfFailed();
     }
 
+    /// <inheritdoc />
+    /// <remarks>Releases the component handler. Call the base implementation when overriding.</remarks>
     protected override void Terminate()
     {
         _handler?.Dispose();
@@ -308,12 +427,27 @@ public abstract class EditControllerBase : AudioPluginBase, IEditController, IEd
 
     HResult IUnitInfo.SetUnitProgramData(int listOrUnitId, int programIndex, IBStream data)
     {
-        return HResult.FromBool(TrySetSetUnitProgramData(listOrUnitId, programIndex, data));
+        return HResult.FromBool(TrySetUnitProgramData(listOrUnitId, programIndex, data));
     }
 }
 
+/// <summary>
+/// Represents a read-only collection whose elements can be enumerated in order and looked up by identifier.
+/// </summary>
+/// <typeparam name="TKey">The identifier type.</typeparam>
+/// <typeparam name="TValue">The element type.</typeparam>
 public interface IContainer<TKey, TValue>
 {
+    /// <summary>
+    /// Gets all elements in order.
+    /// </summary>
+    /// <returns>All elements.</returns>
     ReadOnlySpan<TValue> GetAll();
+    /// <summary>
+    /// Gets the element with the specified identifier.
+    /// </summary>
+    /// <param name="id">The identifier.</param>
+    /// <param name="value">When this method returns <see langword="true"/>, contains the element.</param>
+    /// <returns><see langword="true"/> if the element exists; otherwise, <see langword="false"/>.</returns>
     bool TryGetById(TKey id, [NotNullWhen(true)] out TValue? value);
 }

@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 namespace VpBridge;
 
 /// <summary>
-/// Represents nullable read/write pointer to unmanaged memory directly or wraped managed memory.
+/// Represents a nullable read/write pointer to unmanaged memory or to pinned managed memory.
 /// </summary>
 /// <typeparam name="T">Pointer type.</typeparam>
 public unsafe readonly ref struct NullableRef<T>
@@ -12,25 +12,26 @@ public unsafe readonly ref struct NullableRef<T>
     internal readonly T* _ptr;
 
     /// <summary>
-    /// Create from a native pointer.
+    /// Creates from a native pointer.
     /// </summary>
-    /// <param name="ptr">A native pointer.</param>
+    /// <param name="ptr">A native pointer. May be null.</param>
     public NullableRef(T* ptr)
     {
         _ptr = ptr;
     }
 
     /// <summary>
-    /// Create from a managed ref.
+    /// Creates from a managed reference.
     /// </summary>
-    /// <param name="value">A local or fixed ref value.</param>
+    /// <param name="value">A reference to a local variable or to pinned memory. The referenced memory must not be moved by the garbage collector while this is in use.</param>
     public NullableRef(ref T value)
     {
         _ptr = (T*)Unsafe.AsPointer(ref value);
     }
 
     /// <summary>
-    /// Returns a reference represented by this.
+    /// Returns the reference represented by this.
+    /// Check <see cref="IsNull"/> before accessing it.
     /// </summary>
     public readonly ref T Value => ref Unsafe.AsRef<T>(_ptr);
 
@@ -40,10 +41,10 @@ public unsafe readonly ref struct NullableRef<T>
     public bool IsNull => _ptr == null;
 
     /// <summary>
-    /// Returns a reference represented by this.
+    /// Reads the value referenced by this.
     /// </summary>
     /// <param name="value">When this method returns, contains the value this refers to, if it is not null; otherwise, the default value.</param>
-    /// <returns><see cref="true"/> if this is not null, otherwise <see cref="false"/>.</returns>
+    /// <returns><see langword="true"/> if this is not null; otherwise, <see langword="false"/>.</returns>
     public bool TryGetValue(out T value)
     {
         if (IsNull)
@@ -60,7 +61,7 @@ public unsafe readonly ref struct NullableRef<T>
     /// Writes a value to the location referenced by this.
     /// </summary>
     /// <param name="value">The value to be written.</param>
-    /// <returns><see cref="true"/> if this is not null, otherwise <see cref="false"/>.</returns>
+    /// <returns><see langword="true"/> if this is not null and the value was written; otherwise, <see langword="false"/>.</returns>
     public bool TrySetValue(in T value)
     {
         if (IsNull) return false;
@@ -70,13 +71,14 @@ public unsafe readonly ref struct NullableRef<T>
     }
 
     /// <summary>
-    /// Converts to a read-only.
+    /// Converts to a read-only pointer.
     /// </summary>
+    /// <returns>A <see cref="NullableIn{T}"/> that refers to the same location.</returns>
     public readonly NullableIn<T> AsReadOnly() => new(_ptr);
 }
 
 /// <summary>
-/// Represents nullable read-only pointer to unmanaged memory directly or wraped managed memory.
+/// Represents a nullable read-only pointer to unmanaged memory or to pinned managed memory.
 /// </summary>
 /// <typeparam name="T">Pointer type.</typeparam>
 public unsafe readonly ref struct NullableIn<T>
@@ -85,18 +87,18 @@ public unsafe readonly ref struct NullableIn<T>
     private readonly T* _ptr;
 
     /// <summary>
-    /// Create from a native pointer.
+    /// Creates from a native pointer.
     /// </summary>
-    /// <param name="ptr">A native pointer.</param>
+    /// <param name="ptr">A native pointer. May be null.</param>
     public NullableIn(T* ptr)
     {
         _ptr = ptr;
     }
 
     /// <summary>
-    /// Create from a managed ref.
+    /// Creates from a managed reference.
     /// </summary>
-    /// <param name="value">A local or fixed ref value.</param>
+    /// <param name="value">A reference to a local variable or to pinned memory. The referenced memory must not be moved by the garbage collector while this is in use.</param>
     public NullableIn(in T value)
     {
         _ptr = (T*)Unsafe.AsPointer(in value);
@@ -108,10 +110,10 @@ public unsafe readonly ref struct NullableIn<T>
     public bool IsNull => _ptr == null;
 
     /// <summary>
-    /// Returns a reference represented by this.
+    /// Reads the value referenced by this.
     /// </summary>
     /// <param name="value">When this method returns, contains the value this refers to, if it is not null; otherwise, the default value.</param>
-    /// <returns><see cref="true"/> if this is not null, otherwise <see cref="false"/>.</returns>
+    /// <returns><see langword="true"/> if this is not null; otherwise, <see langword="false"/>.</returns>
     public bool TryGetValue(out T value)
     {
         if (IsNull)
@@ -125,7 +127,8 @@ public unsafe readonly ref struct NullableIn<T>
     }
 
     /// <summary>
-    /// Returns a read-only reference represented by this.
+    /// Returns the read-only reference represented by this.
+    /// Check <see cref="IsNull"/> before accessing it.
     /// </summary>
     public readonly ref readonly T Value => ref Unsafe.AsRef<T>(_ptr);
 }

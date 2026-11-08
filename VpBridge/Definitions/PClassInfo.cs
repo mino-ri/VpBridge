@@ -5,23 +5,40 @@ namespace VpBridge;
 
 partial struct PClassInfo2
 {
+    /// <summary>
+    /// Gets or sets the class category.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The getter is called when the stored category string is unknown.</exception>
+    /// <exception cref="InvalidEnumArgumentException">The setter is called with an undefined value.</exception>
     public PluginCategory Category
     {
         readonly get => _category.ToPluginCategory();
         set => _category = value.ToByte32();
     }
 
+    /// <summary>
+    /// Gets or sets the sub categories.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The getter is called when the stored sub category string is unknown.</exception>
+    /// <exception cref="InvalidEnumArgumentException">The setter is called with an undefined value.</exception>
     public PluginSubCategory SubCategories
     {
         readonly get => _subCategories.ToPluginSubCategory();
         set => _subCategories = value.ToByte128();
     }
 
+    /// <summary>
+    /// Sets the SDK version string to the version this library is based on.
+    /// </summary>
     public void SetDefaultSdkVersion()
     {
         _sdkVersion = PluginClassInfoUtilities.SdkVersionByte64;
     }
 
+    /// <summary>
+    /// Converts to a <see cref="PClassInfo"/> by copying the common fields.
+    /// </summary>
+    /// <returns>A new <see cref="PClassInfo"/>.</returns>
     public PClassInfo ToPClassInfo()
     {
         return new()
@@ -36,66 +53,196 @@ partial struct PClassInfo2
 
 partial struct PClassInfoW
 {
+    /// <summary>
+    /// Gets or sets the class category.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The getter is called when the stored category string is unknown.</exception>
+    /// <exception cref="InvalidEnumArgumentException">The setter is called with an undefined value.</exception>
     public PluginCategory Category
     {
         readonly get => _category.ToPluginCategory();
         set => _category = value.ToByte32();
     }
 
+    /// <summary>
+    /// Gets or sets the sub categories.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The getter is called when the stored sub category string is unknown.</exception>
+    /// <exception cref="InvalidEnumArgumentException">The setter is called with an undefined value.</exception>
     public PluginSubCategory SubCategories
     {
         readonly get => _subCategories.ToPluginSubCategory();
         set => _subCategories = value.ToByte128();
     }
 
+    /// <summary>
+    /// Sets the SDK version string to the version this library is based on.
+    /// </summary>
     public void SetDefaultSdkVersion()
     {
         _sdkVersion = PluginClassInfoUtilities.SdkVersionString64;
     }
 }
 
+/// <summary>
+/// Specifies the category of a class exposed by a plugin factory.
+/// </summary>
 public enum PluginCategory
 {
+    /// <summary>
+    /// No category (empty string).
+    /// </summary>
     None,
+    /// <summary>
+    /// Audio processor component (<c>"Audio Module Class"</c>).
+    /// </summary>
     Processor,
+    /// <summary>
+    /// Edit controller component (<c>"Component Controller Class"</c>).
+    /// </summary>
     Controller,
+    /// <summary>
+    /// Test class (<c>"Test Class"</c>).
+    /// </summary>
     TestProvider,
 }
 
+/// <summary>
+/// Specifies the sub categories of a plugin.
+/// </summary>
 public enum PluginSubCategory
 {
+    /// <summary>
+    /// No sub category (empty string).
+    /// </summary>
     None,
+    /// <summary>
+    /// <c>"Fx"</c>
+    /// </summary>
     Fx,
+    /// <summary>
+    /// <c>"Fx|Analyzer"</c>
+    /// </summary>
     FxAnalyzer,
+    /// <summary>
+    /// <c>"Fx|Bass"</c>
+    /// </summary>
     FxBass,
+    /// <summary>
+    /// <c>"Fx|Channel Strip"</c>
+    /// </summary>
     FxChannelStrip,
+    /// <summary>
+    /// <c>"Fx|Delay"</c>
+    /// </summary>
     FxDelay,
+    /// <summary>
+    /// <c>"Fx|Distortion"</c>
+    /// </summary>
     FxDistortion,
+    /// <summary>
+    /// <c>"Fx|Drums"</c>
+    /// </summary>
     FxDrums,
+    /// <summary>
+    /// <c>"Fx|Dynamics"</c>
+    /// </summary>
     FxDynamics,
+    /// <summary>
+    /// <c>"Fx|EQ"</c>
+    /// </summary>
     FxEQ,
+    /// <summary>
+    /// <c>"Fx|Filter"</c>
+    /// </summary>
     FxFilter,
+    /// <summary>
+    /// <c>"Fx|Generator"</c>
+    /// </summary>
     FxGenerator,
+    /// <summary>
+    /// <c>"Fx|Guitar"</c>
+    /// </summary>
     FxGuitar,
+    /// <summary>
+    /// <c>"Fx|Instrument"</c>
+    /// </summary>
     FxInstrument,
+    /// <summary>
+    /// <c>"Fx|Instrument|External"</c>
+    /// </summary>
     FxInstrumentExternal,
+    /// <summary>
+    /// <c>"Fx|Mastering"</c>
+    /// </summary>
     FxMastering,
+    /// <summary>
+    /// <c>"Fx|Microphone"</c>
+    /// </summary>
     FxMicrophone,
+    /// <summary>
+    /// <c>"Fx|Modulation"</c>
+    /// </summary>
     FxModulation,
+    /// <summary>
+    /// <c>"Fx|Network"</c>
+    /// </summary>
     FxNetwork,
+    /// <summary>
+    /// <c>"Fx|Pitch Shift"</c>
+    /// </summary>
     FxPitchShift,
+    /// <summary>
+    /// <c>"Fx|Restoration"</c>
+    /// </summary>
     FxRestoration,
+    /// <summary>
+    /// <c>"Fx|Reverb"</c>
+    /// </summary>
     FxReverb,
+    /// <summary>
+    /// <c>"Fx|Spatial"</c>
+    /// </summary>
     FxSpatial,
+    /// <summary>
+    /// <c>"Fx|Surround"</c>
+    /// </summary>
     FxSurround,
+    /// <summary>
+    /// <c>"Fx|Tools"</c>
+    /// </summary>
     FxTools,
+    /// <summary>
+    /// <c>"Fx|Vocals"</c>
+    /// </summary>
     FxVocals,
+    /// <summary>
+    /// <c>"Instrument"</c>
+    /// </summary>
     Instrument,
+    /// <summary>
+    /// <c>"Instrument|Drum"</c>
+    /// </summary>
     InstrumentDrum,
+    /// <summary>
+    /// <c>"Instrument|External"</c>
+    /// </summary>
     InstrumentExternal,
+    /// <summary>
+    /// <c>"Instrument|Piano"</c>
+    /// </summary>
     InstrumentPiano,
+    /// <summary>
+    /// <c>"Instrument|Sampler"</c>
+    /// </summary>
     InstrumentSampler,
+    /// <summary>
+    /// <c>"Instrument|Synth"</c>
+    /// </summary>
     InstrumentSynth,
+    /// <summary>
+    /// <c>"Instrument|Synth|Sampler"</c>
+    /// </summary>
     InstrumentSynthSampler,
 }
 

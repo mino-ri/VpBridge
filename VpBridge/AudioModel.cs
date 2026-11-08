@@ -5,9 +5,10 @@ using System.Runtime.InteropServices;
 namespace VpBridge;
 
 /// <summary>
-/// Represents a root unit.
+/// Represents a root unit that holds all parameters and units of a plugin.
+/// An instance is created for each of the edit controller and the audio processor.
 /// </summary>
-/// <param name="controller">Parent <see cref="EditControllerBase"/>.</param>
+/// <param name="controller">Parent <see cref="EditControllerBase"/>. Null if this is used by the audio processor.</param>
 /// <param name="name">Unit name.</param>
 /// <param name="programListId">Id of program list used in unit. (<see cref="UnitInfo.NoProgramListId"/> for no programs)</param>
 public class AudioModel(EditControllerBase? controller, string name, int programListId = UnitInfo.NoProgramListId)
@@ -21,14 +22,18 @@ public class AudioModel(EditControllerBase? controller, string name, int program
 
     private readonly EditControllerBase? _controller = controller;
 
-    private int StateSize => _parameters.Count * Unsafe.SizeOf<StateEntry>();
-
+    /// <summary>
+    /// Reads parameter values from a stream written by <see cref="SaveState(IBStream)"/>, from the current position to the end.
+    /// Entries with unknown parameter identifiers or non-finite values are ignored.
+    /// Values are applied without notifying the host.
+    /// </summary>
+    /// <param name="state">The stream to read from.</param>
     public virtual void LoadState(IBStream state)
     {
         state.Tell(out var currentPosition).ThrowIfFailed();
         long endPosition = 0;
         state.Seek(0, StreamSeekMode.End, new(ref endPosition)).ThrowIfFailed();
-        state.Seek(currentPosition, StreamSeekMode.Set, default);
+        state.Seek(currentPosition, StreamSeekMode.Set, default).ThrowIfFailed();
 
         var size = checked((int)((endPosition - currentPosition) / Unsafe.SizeOf<StateEntry>()));
         Span<StateEntry> entrySpan = size > 16 ? new StateEntry[size] : stackalloc StateEntry[size];
@@ -39,11 +44,14 @@ public class AudioModel(EditControllerBase? controller, string name, int program
         {
             var read = 0;
             state.Read(span[totalRead..], new(ref read)).ThrowIfFailed();
+            if (read <= 0) break;
             totalRead += read;
         }
 
-        foreach (var entry in entrySpan)
+        foreach (var entry in entrySpan[..(totalRead / Unsafe.SizeOf<StateEntry>())])
         {
+            if (!double.IsFinite(entry.Value)) continue;
+
             if (_parameterMap.TryGetValue(entry.ParameterId, out var parameter))
             {
                 ((IAudioParameter)parameter).NormalizedValue = entry.Value;
@@ -51,6 +59,10 @@ public class AudioModel(EditControllerBase? controller, string name, int program
         }
     }
 
+    /// <summary>
+    /// Writes the normalized values of all parameters to a stream.
+    /// </summary>
+    /// <param name="state">The stream to write to.</param>
     public virtual void SaveState(IBStream state)
     {
         var size = _parameters.Count;
@@ -71,6 +83,7 @@ public class AudioModel(EditControllerBase? controller, string name, int program
         {
             var written = 0;
             state.Write(span, new NullableRef<int>(ref written)).ThrowIfFailed();
+            if (written <= 0) break;
             span = span[written..];
         }
     }
@@ -81,16 +94,35 @@ public class AudioModel(EditControllerBase? controller, string name, int program
         _parameters.Add(parameter);
     }
 
+    internal void AddUnit(AudioUnit unit)
+    {
+        _unitMap.Add(unit.UnitId, unit);
+        _units.Add(unit);
+    }
+
+    /// <summary>
+    /// Notifies the host that editing of a parameter begins. Has no effect if this has no edit controller.
+    /// </summary>
+    /// <param name="parameter">The parameter to edit.</param>
     public void BeginEdit(AudioParameter parameter)
     {
         _controller?.BeginEdit(parameter.ParameterId);
     }
 
-    public void PreferEdit(AudioParameter parameter, double normalizedValue)
+    /// <summary>
+    /// Notifies the host that a parameter value has been changed. Has no effect if this has no edit controller.
+    /// </summary>
+    /// <param name="parameter">The changed parameter.</param>
+    /// <param name="normalizedValue">The new normalized value.</param>
+    public void PerformEdit(AudioParameter parameter, double normalizedValue)
     {
         _controller?.PerformEdit(parameter.ParameterId, normalizedValue);
     }
 
+    /// <summary>
+    /// Notifies the host that editing of a parameter ends. Has no effect if this has no edit controller.
+    /// </summary>
+    /// <param name="parameter">The edited parameter.</param>
     public void EndEdit(AudioParameter parameter)
     {
         _controller?.EndEdit(parameter.ParameterId);
@@ -142,7 +174,7 @@ public class AudioModel(EditControllerBase? controller, string name, int program
         throw new NotImplementedException();
     }
 
-    [StructLayout(LayoutKind.Sequential)]
+    [StructLayout(LayoutKind.Sequential, Pack = 4)]
     private struct StateEntry
     {
         public double Value;

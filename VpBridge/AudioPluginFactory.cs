@@ -15,7 +15,7 @@ public class AudioPluginFactory(PFactoryInfo factoryInfo) : IPluginFactory3
     /// </summary>
     /// <typeparam name="T">A class exposed to the host.</typeparam>
     public void Register<T>()
-        where T : class, IUnknown, IPluginClassInfoProvidor<T>
+        where T : class, IUnknown, IPluginClassInfoProvider<T>
     {
         var info = T.ClassInfo;
         _classInfos.Add(info);
@@ -86,8 +86,8 @@ public class AudioPluginFactory(PFactoryInfo factoryInfo) : IPluginFactory3
 /// Represents a type that can be registered with <see cref="AudioPluginFactory"/>.
 /// </summary>
 /// <typeparam name="T">The type itself that implements this interface.</typeparam>
-public interface IPluginClassInfoProvidor<T>
-    where T : class, IUnknown, IPluginClassInfoProvidor<T>
+public interface IPluginClassInfoProvider<T>
+    where T : class, IUnknown, IPluginClassInfoProvider<T>
 {
     /// <summary>
     /// Creates a new instance.
@@ -133,6 +133,9 @@ public class PluginClassInfo
 
     internal PClassInfo PClassInfo => _pClassInfo.ToPClassInfo();
 
+    /// <summary>
+    /// Gets the unique identifier of the class.
+    /// </summary>
     public Guid ClassId
     {
         get => _pClassInfo.Cid;
@@ -143,6 +146,9 @@ public class PluginClassInfo
         }
     }
 
+    /// <summary>
+    /// Gets the cardinality of the class. Always <see cref="ClassCardinality.ManyInstances"/>.
+    /// </summary>
     public ClassCardinality Cardinality
     {
         get => _pClassInfo.Cardinality;
@@ -153,6 +159,9 @@ public class PluginClassInfo
         }
     }
 
+    /// <summary>
+    /// Gets the class category.
+    /// </summary>
     public PluginCategory Category
     {
         get;
@@ -164,6 +173,9 @@ public class PluginClassInfo
         }
     }
 
+    /// <summary>
+    /// Gets the class name.
+    /// </summary>
     public string Name
     {
         get;
@@ -175,6 +187,9 @@ public class PluginClassInfo
         }
     }
 
+    /// <summary>
+    /// Gets or initializes the component flags.
+    /// </summary>
     public ComponentFlags ClassFlags
     {
         get => _pClassInfo.ClassFlags;
@@ -185,6 +200,9 @@ public class PluginClassInfo
         }
     }
 
+    /// <summary>
+    /// Gets or initializes the sub categories.
+    /// </summary>
     public PluginSubCategory SubCategories
     {
         get;
@@ -196,6 +214,9 @@ public class PluginClassInfo
         }
     }
 
+    /// <summary>
+    /// Gets or initializes the vendor name. Empty by default.
+    /// </summary>
     public string Vendor
     {
         get;
@@ -207,6 +228,9 @@ public class PluginClassInfo
         }
     }
 
+    /// <summary>
+    /// Gets or initializes the version string. Empty by default.
+    /// </summary>
     public string Version
     {
         get;

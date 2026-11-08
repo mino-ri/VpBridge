@@ -1,25 +1,69 @@
 namespace VpBridge;
 
+/// <summary>
+/// Provides a base implementation of <see cref="IAudioProcessor"/> and <see cref="IProcessContextRequirements"/>.
+/// </summary>
 public abstract class AudioProcessorBase : AudioComponentBase, IAudioProcessor, IProcessContextRequirements
 {
     private ProcessSetup _processSetup;
 
+    /// <summary>
+    /// Gets the processing setup most recently accepted in <see cref="IAudioProcessor.SetupProcessing(in VpBridge.ProcessSetup)"/>.
+    /// </summary>
     public ref readonly ProcessSetup ProcessSetup => ref _processSetup;
+
+    /// <summary>
+    /// Gets the processing latency in samples. The default implementation returns 0.
+    /// </summary>
     public virtual uint LatencySamples => 0;
+
+    /// <summary>
+    /// Gets the tail length in samples. The default implementation returns 0.
+    /// </summary>
     public virtual uint TailSamples => 0;
+
+    /// <summary>
+    /// Gets the process context information required by this processor. The default implementation returns <see cref="ProcessContextRequirementFlags.None"/>.
+    /// </summary>
     public virtual ProcessContextRequirementFlags ProcessContextRequirements => ProcessContextRequirementFlags.None;
 
+    /// <summary>
+    /// Called when the host sets up processing with a setup accepted by <see cref="CanProcessSampleSize(SymbolicSampleSize)"/>.
+    /// </summary>
+    /// <param name="processSetup">The processing setup.</param>
     protected abstract void OnSetup(in ProcessSetup processSetup);
+
+    /// <summary>
+    /// Processes an audio block.
+    /// </summary>
+    /// <param name="data">The data of the block to process.</param>
     protected abstract void Process(in ProcessData data);
 
+    /// <summary>
+    /// Gets whether processing is currently enabled by the host.
+    /// </summary>
     public bool IsProcessing { get; private set; }
 
+    /// <summary>
+    /// Determines whether the specified sample size is supported.
+    /// </summary>
+    /// <param name="symbolicSampleSize">The sample size to check.</param>
+    /// <returns><see langword="true"/> if supported; otherwise, <see langword="false"/>. The default implementation supports only <see cref="SymbolicSampleSize.Sample32"/>.</returns>
     public virtual bool CanProcessSampleSize(SymbolicSampleSize symbolicSampleSize)
     {
         return symbolicSampleSize == SymbolicSampleSize.Sample32;
     }
 
-    public virtual bool TrySetSetBusArrangements(ReadOnlySpan<SpeakerArrangement> inputs, ReadOnlySpan<SpeakerArrangement> outputs)
+    /// <summary>
+    /// Tries to apply the speaker arrangements requested by the host to the audio buses.
+    /// </summary>
+    /// <param name="inputs">The requested arrangements of the audio input buses.</param>
+    /// <param name="outputs">The requested arrangements of the audio output buses.</param>
+    /// <returns>
+    /// <see langword="true"/> if the arrangements were applied; otherwise, <see langword="false"/>.
+    /// The default implementation accepts only when the number of buses and the channel count of each bus match the current ones.
+    /// </returns>
+    public virtual bool TrySetBusArrangements(ReadOnlySpan<SpeakerArrangement> inputs, ReadOnlySpan<SpeakerArrangement> outputs)
     {
         var inputBuses = BusContainer.GetAllAudioInputBuses();
         var outputBuses = BusContainer.GetAllAudioOutputBuses();
@@ -71,7 +115,7 @@ public abstract class AudioProcessorBase : AudioComponentBase, IAudioProcessor, 
 
     HResult IAudioProcessor.SetBusArrangements(ReadOnlySpan<SpeakerArrangement> inputs, ReadOnlySpan<SpeakerArrangement> outputs)
     {
-        return HResult.FromBool(TrySetSetBusArrangements(inputs, outputs));
+        return HResult.FromBool(TrySetBusArrangements(inputs, outputs));
     }
 
     HResult IAudioProcessor.CanProcessSampleSize(SymbolicSampleSize symbolicSampleSize)
@@ -84,7 +128,7 @@ public abstract class AudioProcessorBase : AudioComponentBase, IAudioProcessor, 
         if (CanProcessSampleSize(setup.SymbolicSampleSize))
         {
             _processSetup = setup;
-            OnSetupProcessing(in setup);
+            OnSetup(in setup);
             return HResult.True;
         }
 

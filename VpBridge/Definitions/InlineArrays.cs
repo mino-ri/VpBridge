@@ -4,13 +4,23 @@ using System.Text;
 
 namespace VpBridge;
 
+/// <summary>
+/// Represents the native layout of the C++ class <c>FUID</c>, which consists of a virtual table pointer followed by a 16-byte identifier.
+/// </summary>
+/// <param name="guid">The identifier.</param>
 [StructLayout(LayoutKind.Sequential, Pack = 16)]
 public unsafe struct Fuid(Guid guid)
 {
     private Vtbl* _vtbl = PVTable;
 
+    /// <summary>
+    /// The identifier.
+    /// </summary>
     public Guid Guid = guid;
 
+    /// <summary>
+    /// Sets the virtual table pointer if it is null (for example, when this was created by <see langword="default"/>).
+    /// </summary>
     public void SetVtblIfNull()
     {
         if (_vtbl == null)
@@ -58,7 +68,7 @@ internal struct String64
 }
 
 /// <summary>
-/// Represents a fixed-length string of 128 Unicode characters.
+/// Represents a fixed-length, null-padded string of 128 UTF-16 characters (<c>String128</c>).
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]
 [InlineArray(128)]
@@ -66,11 +76,36 @@ public struct String128
 {
     private char _field;
 
+    /// <summary>
+    /// Copies characters into this buffer.
+    /// </summary>
+    /// <param name="value">The characters to copy. Must not exceed 128 characters.</param>
+    /// <exception cref="ArgumentException"><paramref name="value"/> is longer than 128 characters.</exception>
     public void CopyFrom(ReadOnlySpan<char> value) => value.CopyTo(this);
+
+    /// <summary>
+    /// Copies a string into this buffer.
+    /// </summary>
+    /// <param name="value">The string to copy. Must not exceed 128 characters.</param>
+    /// <exception cref="ArgumentException"><paramref name="value"/> is longer than 128 characters.</exception>
     public void CopyFrom(string value) => value.AsSpan().CopyTo(this);
+
+    /// <summary>
+    /// Copies all 128 characters of this buffer, including trailing null characters, into <paramref name="target"/>.
+    /// </summary>
+    /// <param name="target">The destination. Must have a length of at least 128.</param>
+    /// <exception cref="ArgumentException"><paramref name="target"/> is shorter than 128 characters.</exception>
     public readonly void CopyTo(Span<char> target) => ((ReadOnlySpan<char>)this).CopyTo(target);
+
+    /// <summary>
+    /// Returns the string with trailing null characters removed.
+    /// </summary>
+    /// <returns>The string represented by this buffer.</returns>
     public override readonly string ToString() => (string)this;
 
+    /// <summary>
+    /// Converts a string into a <see cref="String128"/>. The string must not exceed 128 characters.
+    /// </summary>
     public static implicit operator String128(string str)
     {
         String128 result = default;
@@ -78,6 +113,9 @@ public struct String128
         return result;
     }
 
+    /// <summary>
+    /// Converts a <see cref="String128"/> into a string with trailing null characters removed.
+    /// </summary>
     public static implicit operator string(in String128 str)
     {
         return new string(((ReadOnlySpan<char>)str).TrimEnd('\0'));

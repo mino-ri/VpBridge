@@ -7,10 +7,19 @@ namespace VpBridge;
 public abstract class ModelAudioProcessor<TModel> : AudioProcessorBase
     where TModel : AudioModel, IAudioModelProvider<TModel>
 {
+    /// <inheritdoc />
+    public override IBusContainer BusContainer => field ??= CreateBusContainer();
+
     /// <summary>
     /// Gets the model of this processor, created by <see cref="IAudioModelProvider{TModel}.CreateForProcessor"/>.
     /// </summary>
     public TModel Model { get; } = TModel.CreateForProcessor();
+
+    /// <summary>
+    /// Creates the bus definitions of this component. Called only once.
+    /// </summary>
+    /// <returns></returns>
+    protected abstract BusContainer CreateBusContainer();
 
     /// <inheritdoc />
     /// <remarks>Loads the parameter values into <see cref="Model"/> by <see cref="AudioModel.LoadState(IBStream)"/>.</remarks>
@@ -25,12 +34,4 @@ public abstract class ModelAudioProcessor<TModel> : AudioProcessorBase
     {
         Model.SaveState(state);
     }
-
-    // TODO: 実装
-    /// <inheritdoc />
-    public override Guid ControllerClassId { get; }
-
-    // TODO: 実装
-    /// <inheritdoc />
-    public override IBusContainer BusContainer { get; }
 }

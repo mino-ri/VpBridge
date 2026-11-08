@@ -18,8 +18,8 @@ public class AudioPluginFactory(PFactoryInfo factoryInfo) : IPluginFactory3
         where T : class, IUnknown, IPluginClassInfoProvider<T>
     {
         var info = T.ClassInfo;
+        _classInfoMap.Add(info._pClassInfo.Cid, T.Create);
         _classInfos.Add(info);
-        _classInfoMap[info._pClassInfo.Cid] = T.Create;
     }
 
     int IPluginFactory.CountClasses() => _classInfos.Count;

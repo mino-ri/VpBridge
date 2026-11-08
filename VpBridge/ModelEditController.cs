@@ -5,7 +5,7 @@ namespace VpBridge;
 /// </summary>
 /// <typeparam name="TModel">The model type that defines the parameters and units.</typeparam>
 public abstract class ModelEditController<TModel> : EditControllerBase
-    where TModel : AudioModel, IAudioModelProvider<TModel>
+    where TModel : AudioModel, new()
 {
     /// <summary>
     /// Gets the model of this controller, created by <see cref="IAudioModelProvider{TModel}.CreateForController(EditControllerBase)"/>.
@@ -23,7 +23,7 @@ public abstract class ModelEditController<TModel> : EditControllerBase
     /// </summary>
     protected ModelEditController()
     {
-        Model = TModel.CreateForController(this);
+        Model = new TModel();
     }
 
     /// <inheritdoc />
@@ -31,24 +31,6 @@ public abstract class ModelEditController<TModel> : EditControllerBase
     protected override void SetComponentState(IBStream state)
     {
         Model.LoadState(state);
+        Model.SetController(this);
     }
-}
-
-/// <summary>
-/// Provides factory methods of a model for <see cref="ModelEditController{TModel}"/> and <see cref="ModelAudioProcessor{TModel}"/>.
-/// </summary>
-/// <typeparam name="TModel">The model type.</typeparam>
-public interface IAudioModelProvider<out TModel>
-{
-    /// <summary>
-    /// Creates a model for an edit controller.
-    /// </summary>
-    /// <param name="controller">The edit controller that owns the model. It is not fully constructed when this method is called.</param>
-    /// <returns>A new model.</returns>
-    static abstract TModel CreateForController(EditControllerBase controller);
-    /// <summary>
-    /// Creates a model for an audio processor.
-    /// </summary>
-    /// <returns>A new model.</returns>
-    static abstract TModel CreateForProcessor();
 }

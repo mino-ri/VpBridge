@@ -4,8 +4,8 @@ namespace VpBridge;
 /// Provides a base implementation of an audio processor whose parameters are defined by <typeparamref name="TModel"/>.
 /// </summary>
 /// <typeparam name="TModel">The model type that defines the parameters and units.</typeparam>
-public abstract class ModelAudioProcessor<TModel> : AudioProcessorBase
-    where TModel : AudioModel, IAudioModelProvider<TModel>
+public abstract class ModelProcessor<TModel> : AudioProcessorBase
+    where TModel : AudioModel, new()
 {
     /// <inheritdoc />
     public override IBusContainer BusContainer => field ??= CreateBusContainer();
@@ -13,7 +13,7 @@ public abstract class ModelAudioProcessor<TModel> : AudioProcessorBase
     /// <summary>
     /// Gets the model of this processor, created by <see cref="IAudioModelProvider{TModel}.CreateForProcessor"/>.
     /// </summary>
-    public TModel Model { get; } = TModel.CreateForProcessor();
+    public TModel Model { get; } = new TModel();
 
     /// <summary>
     /// Creates the bus definitions of this component. Called only once.

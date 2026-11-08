@@ -11,7 +11,7 @@ namespace VpBridge;
 /// <param name="controller">Parent <see cref="EditControllerBase"/>. Null if this is used by the audio processor.</param>
 /// <param name="name">Unit name.</param>
 /// <param name="programListId">Id of program list used in unit. (<see cref="UnitInfo.NoProgramListId"/> for no programs)</param>
-public class AudioModel(EditControllerBase? controller, string name, int programListId = UnitInfo.NoProgramListId)
+public class AudioModel(string name, int programListId = UnitInfo.NoProgramListId)
     : AudioUnit(UnitInfo.RootUnitId, name, null, programListId),
     IContainer<uint, IAudioParameter>, IContainer<int, IAudioUnit>, IContainer<int, IAudioProgramList>
 {
@@ -19,8 +19,7 @@ public class AudioModel(EditControllerBase? controller, string name, int program
     private readonly Dictionary<uint, AudioParameter> _parameterMap = [];
     private readonly List<AudioUnit> _units = [];
     private readonly Dictionary<int, AudioUnit> _unitMap = [];
-
-    private readonly EditControllerBase? _controller = controller;
+    private EditControllerBase? _controller;
 
     /// <summary>
     /// Reads parameter values from a stream written by <see cref="SaveState(IBStream)"/>, from the current position to the end.
@@ -98,6 +97,11 @@ public class AudioModel(EditControllerBase? controller, string name, int program
     {
         _unitMap.Add(unit.UnitId, unit);
         _units.Add(unit);
+    }
+
+    internal void SetController(EditControllerBase? controller)
+    {
+        _controller = controller;
     }
 
     /// <summary>

@@ -110,6 +110,17 @@ public class AudioUnit : IAudioUnit, IContainer<uint, IAudioParameter>
         state.WriteAll(entrySpan);
     }
 
+    /// <summary>
+    /// Gets the parameter with the specified parameterId.
+    /// </summary>
+    /// <param name="id">The unit identifier.</param>
+    /// <param name="parameter">When this method returns <see langword="true"/>, contains the parameter.</param>
+    /// <returns><see langword="true"/> if the parameter exists; otherwise, <see langword="false"/>.</returns>
+    public bool TryGetParameterById(uint id, [NotNullWhen(true)] out AudioParameter? parameter)
+    {
+        return _parameterMap.TryGetValue(id, out parameter);
+    }
+
     internal void AddParameter(AudioParameter parameter)
     {
         _parameterMap.Add(parameter.ParameterId, parameter);
@@ -135,7 +146,7 @@ public class AudioUnit : IAudioUnit, IContainer<uint, IAudioParameter>
     }
 
     [StructLayout(LayoutKind.Sequential, Pack = 4)]
-    private struct StateEntry
+    internal struct StateEntry
     {
         public double Value;
         public uint ParameterId;

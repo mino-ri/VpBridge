@@ -11,10 +11,12 @@ namespace VpBridge;
 /// <param name="name">Unit name.</param>
 /// <param name="programListId">Id of program list used in unit. (<see cref="UnitInfo.NoProgramListId"/> for no programs)</param>
 public class AudioModel(string name, int programListId = UnitInfo.NoProgramListId)
-    : AudioUnit(UnitInfo.RootUnitId, name, null, programListId), IContainer<int, IAudioUnit>
+    : AudioUnit(UnitInfo.RootUnitId, name, null, programListId), IContainer<int, IAudioUnit>, IContainer<int, IAudioProgramList>
 {
     private readonly List<AudioUnit> _units = [];
     private readonly Dictionary<int, AudioUnit> _unitMap = [];
+    private readonly List<AudioProgramList> _programLists = [];
+    private readonly Dictionary<int, AudioProgramList> _programListMap = [];
     private EditControllerBase? _controller;
 
     internal void SetController(EditControllerBase? controller)
@@ -26,6 +28,12 @@ public class AudioModel(string name, int programListId = UnitInfo.NoProgramListI
     {
         _unitMap.Add(unit.UnitId, unit);
         _units.Add(unit);
+    }
+
+    internal void AddProgramList(AudioProgramList programList)
+    {
+        _programListMap.Add(programList.ProgramListId, programList);
+        _programLists.Add(programList);
     }
 
     /// <summary>
@@ -67,6 +75,17 @@ public class AudioModel(string name, int programListId = UnitInfo.NoProgramListI
         return _unitMap.TryGetValue(id, out unit);
     }
 
+    /// <summary>
+    /// Gets the program list with the specified identifier.
+    /// </summary>
+    /// <param name="id">The program list identifier.</param>
+    /// <param name="programList">When this method returns <see langword="true"/>, contains the program list.</param>
+    /// <returns><see langword="true"/> if the program list exists; otherwise, <see langword="false"/>.</returns>
+    public bool TryGetProgramListById(int id, [NotNullWhen(true)] out AudioProgramList? programList)
+    {
+        return _programListMap.TryGetValue(id, out programList);
+    }
+
     ReadOnlySpan<IAudioUnit> IContainer<int, IAudioUnit>.GetAll()
     {
         return CollectionsMarshal.AsSpan(_units);
@@ -77,6 +96,23 @@ public class AudioModel(string name, int programListId = UnitInfo.NoProgramListI
         if (_unitMap.TryGetValue(id, out var unit))
         {
             value = unit;
+            return true;
+        }
+
+        value = default;
+        return false;
+    }
+
+    ReadOnlySpan<IAudioProgramList> IContainer<int, IAudioProgramList>.GetAll()
+    {
+        return CollectionsMarshal.AsSpan(_programLists);
+    }
+
+    bool IContainer<int, IAudioProgramList>.TryGetById(int id, [NotNullWhen(true)] out IAudioProgramList? value)
+    {
+        if (_programListMap.TryGetValue(id, out var programList))
+        {
+            value = programList;
             return true;
         }
 

@@ -16,7 +16,7 @@ public abstract class ModelEditController<TModel> : EditControllerBase
     /// <inheritdoc />
     protected override IContainer<int, IAudioUnit> Units => Model;
     /// <inheritdoc />
-    protected override IContainer<int, IAudioProgramList> ProgramLists { get; } = new Container<int, IAudioProgramList>();
+    protected override IContainer<int, IAudioProgramList> ProgramLists => Model;
 
     /// <summary>
     /// Initializes a new instance and creates <see cref="Model"/>.
@@ -37,19 +37,20 @@ public abstract class ModelEditController<TModel> : EditControllerBase
     /// <inheritdoc />
     protected override bool TrySetUnitProgramData(int listOrUnitId, int programIndex, IBStream data)
     {
-        if (!Model.TryGetUnitById(listOrUnitId, out var unit))
-        {
-            return false;
-        }
-
         // programIndex が未指定な場合、 Unit 自体の状態を設定する
         if (programIndex < 0)
         {
+            if (!Model.TryGetUnitById(listOrUnitId, out var unit))
+            {
+                return false;
+            }
+
             unit.LoadState(data);
             return true;
         }
 
-        // デフォルトではプログラムリストに対応しないため false
-        return false;
+        // programIndex が指定されている場合、プログラムリストのプログラムを設定する
+        return Model.TryGetProgramListById(listOrUnitId, out var programList) &&
+            programList.TrySetProgramData(programIndex, data);
     }
 }

@@ -3,7 +3,7 @@ namespace VpBridge;
 /// <summary>
 /// Provides a base implementation of <see cref="IAudioProcessor"/> and <see cref="IProcessContextRequirements"/>.
 /// </summary>
-public abstract class AudioProcessorBase : AudioComponentBase, IAudioProcessor, IProcessContextRequirements
+public abstract class AudioProcessorBase : AudioComponentBase, IAudioProcessor, IProcessContextRequirements, IAudioPresentationLatency
 {
     private ProcessSetup _processSetup;
 
@@ -146,4 +146,10 @@ public abstract class AudioProcessorBase : AudioComponentBase, IAudioProcessor, 
     uint IAudioProcessor.GetTailSamples() => TailSamples;
 
     ProcessContextRequirementFlags IProcessContextRequirements.GetProcessContextRequirements() => ProcessContextRequirements;
+
+    HResult IAudioPresentationLatency.SetAudioPresentationLatencySamples(BusDirection dir, int busIndex, uint latencyInSamples)
+    {
+        BusContainer.GetAudioBus(dir, busIndex).SpeakerLatencySamples = latencyInSamples;
+        return HResult.Ok;
+    }
 }

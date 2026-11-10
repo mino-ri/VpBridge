@@ -1,3 +1,6 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Runtime.InteropServices;
+
 namespace VpBridge;
 
 /// <summary>
@@ -20,8 +23,11 @@ public interface IAudioUnit
 /// Represents implementation of <see cref="IAudioUnit"/> for <see cref="VpBridge.AudioModel"/>.
 /// The unit is registered to <see cref="AudioModel"/> when constructed.
 /// </summary>
-public class AudioUnit : IAudioUnit
+public class AudioUnit : IAudioUnit, IContainer<uint, IAudioParameter>
 {
+    private readonly List<AudioParameter> _parameters = [];
+    private readonly Dictionary<uint, AudioParameter> _parameterMap = [];
+
     /// <inheritdoc />
     public int UnitId => UnitInfo.Id;
 
@@ -62,5 +68,76 @@ public class AudioUnit : IAudioUnit
             ProgramListId = programListId,
         };
         AudioModel.AddUnit(this);
+    }
+
+    /// <summary>
+    /// Reads parameter values from a stream written by <see cref="SaveState(IBStream)"/>, from the current position to the end.
+    /// Entries with unknown parameter identifiers or non-finite values are ignored.
+    /// Values are applied without notifying the host.
+    /// </summary>
+    /// <param name="state">The stream to read from.</param>
+    public virtual void LoadState(IBStream state)
+    {
+        var entrySpan = state.ReadAll(stackalloc StateEntry[21]);
+        foreach (var entry in entrySpan)
+        {
+            if (double.IsFinite(entry.Value) && _parameterMap.TryGetValue(entry.ParameterId, out var parameter))
+            {
+                ((IAudioParameter)parameter).NormalizedValue = entry.Value;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Writes the normalized values of all parameters to a stream.
+    /// </summary>
+    /// <param name="state">The stream to write to.</param>
+    public virtual void SaveState(IBStream state)
+    {
+        var size = _parameters.Count;
+        Span<StateEntry> entrySpan = size > 21 ? new StateEntry[size] : stackalloc StateEntry[size];
+
+        for (var i = 0; i < size; i++)
+        {
+            var parameter = _parameters[i];
+            entrySpan[i] = new()
+            {
+                ParameterId = parameter.ParameterId,
+                Value = ((IAudioParameter)parameter).NormalizedValue,
+            };
+        }
+
+        state.WriteAll(entrySpan);
+    }
+
+    internal void AddParameter(AudioParameter parameter)
+    {
+        _parameterMap.Add(parameter.ParameterId, parameter);
+        _parameters.Add(parameter);
+        Parent?.AddParameter(parameter);
+    }
+
+    ReadOnlySpan<IAudioParameter> IContainer<uint, IAudioParameter>.GetAll()
+    {
+        return CollectionsMarshal.AsSpan(_parameters);
+    }
+
+    bool IContainer<uint, IAudioParameter>.TryGetById(uint id, [NotNullWhen(true)] out IAudioParameter? value)
+    {
+        if (_parameterMap.TryGetValue(id, out var parameter))
+        {
+            value = parameter;
+            return true;
+        }
+
+        value = default;
+        return false;
+    }
+
+    [StructLayout(LayoutKind.Sequential, Pack = 4)]
+    private struct StateEntry
+    {
+        public double Value;
+        public uint ParameterId;
     }
 }

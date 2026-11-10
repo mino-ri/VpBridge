@@ -1,4 +1,6 @@
+using System.Collections;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.InteropServices;
 
 namespace VpBridge;
 
@@ -437,12 +439,14 @@ public abstract class EditControllerBase : AudioPluginBase, IEditController, IEd
 /// <typeparam name="TKey">The identifier type.</typeparam>
 /// <typeparam name="TValue">The element type.</typeparam>
 public interface IContainer<TKey, TValue>
+    where TKey : notnull
 {
     /// <summary>
     /// Gets all elements in order.
     /// </summary>
     /// <returns>All elements.</returns>
     ReadOnlySpan<TValue> GetAll();
+
     /// <summary>
     /// Gets the element with the specified identifier.
     /// </summary>
@@ -450,4 +454,47 @@ public interface IContainer<TKey, TValue>
     /// <param name="value">When this method returns <see langword="true"/>, contains the element.</param>
     /// <returns><see langword="true"/> if the element exists; otherwise, <see langword="false"/>.</returns>
     bool TryGetById(TKey id, [NotNullWhen(true)] out TValue? value);
+}
+
+/// <summary>
+/// Represents implementation of <see cref="IContainer{TKey, TValue}"/>.
+/// </summary>
+/// <typeparam name="TKey"></typeparam>
+/// <typeparam name="TValue"></typeparam>
+public class Container<TKey, TValue> : IContainer<TKey, TValue>, IEnumerable<TValue>
+    where TKey : notnull
+{
+    private readonly List<TValue> _values = [];
+    private readonly Dictionary<TKey, TValue> _valueMap = [];
+
+    /// <summary>
+    /// Gets the number of elements contained in the container.
+    /// </summary>
+    public int Count => _values.Count;
+
+    /// <summary>
+    /// Adds the specified key and value to the container.
+    /// </summary>
+    /// <param name="key">The key of the element to add.</param>
+    /// <param name="value">The value of the element to add.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="key"/> or <paramref name="value"/> is null.</exception>
+    public void Add(TKey key, TValue value)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        ArgumentNullException.ThrowIfNull(value);
+
+        _valueMap.Add(key, value);
+        _values.Add(value);
+    }
+
+    /// <inheritdoc />
+    public ReadOnlySpan<TValue> GetAll() => CollectionsMarshal.AsSpan(_values);
+
+    /// <inheritdoc />
+    public bool TryGetById(TKey id, [NotNullWhen(true)] out TValue? value) => _valueMap.TryGetValue(id, out value!);
+
+    /// <inheritdoc />
+    public IEnumerator<TValue> GetEnumerator() => ((IEnumerable<TValue>)_values).GetEnumerator();
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }

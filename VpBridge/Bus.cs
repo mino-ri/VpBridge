@@ -49,7 +49,7 @@ public interface IAudioBusInfo : IBusInfo
     /// <summary>
     /// Latency in samples notified by the host.
     /// </summary>
-    int SpeakerLatencySamples { get; set; }
+    uint SpeakerLatencySamples { get; set; }
 }
 
 /// <summary>

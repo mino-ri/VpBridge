@@ -35,7 +35,7 @@ public class AudioBus(
     /// <summary>
     /// Latency in samples notified by the host.
     /// </summary>
-    public int SpeakerLatencySamples { get; set; }
+    public uint SpeakerLatencySamples { get; set; }
 }
 
 /// <summary>
@@ -71,22 +71,17 @@ public class EventBus(string name, int channelCount, BusType busType = BusType.M
 /// <param name="audioOutputBuses">Audio output buses.</param>
 /// <param name="eventInputBuses">Event input buses.</param>
 /// <param name="eventOutputBuses">Event output buses.</param>
-public class BusContainer(
-    AudioBus[] audioInputBuses,
-    AudioBus[] audioOutputBuses,
-    EventBus[] eventInputBuses,
-    EventBus[] eventOutputBuses)
-    : IBusContainer
+public class BusContainer(AudioBus[]? audioInputBuses = null, AudioBus[]? audioOutputBuses = null, EventBus[]? eventInputBuses = null, EventBus[]? eventOutputBuses = null) : IBusContainer
 {
     /// <inheritdoc />
-    public ReadOnlySpan<IAudioBusInfo> GetAllAudioInputBuses() => audioInputBuses;
+    public ReadOnlySpan<IAudioBusInfo> GetAllAudioInputBuses() => audioInputBuses ??= [];
 
     /// <inheritdoc />
-    public ReadOnlySpan<IAudioBusInfo> GetAllAudioOutputBuses() => audioOutputBuses;
+    public ReadOnlySpan<IAudioBusInfo> GetAllAudioOutputBuses() => audioOutputBuses ??= [];
 
     /// <inheritdoc />
-    public ReadOnlySpan<IEventBusInfo> GetAllEventInputBuses() => eventInputBuses;
+    public ReadOnlySpan<IEventBusInfo> GetAllEventInputBuses() => eventInputBuses ??= [];
 
     /// <inheritdoc />
-    public ReadOnlySpan<IEventBusInfo> GetAllEventOutputBuses() => eventOutputBuses;
+    public ReadOnlySpan<IEventBusInfo> GetAllEventOutputBuses() => eventOutputBuses ??= [];
 }

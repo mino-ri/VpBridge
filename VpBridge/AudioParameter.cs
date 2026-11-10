@@ -141,12 +141,10 @@ public abstract class AudioParameter : IAudioParameter
     /// <summary>
     /// Initializes a new parameter and registers it to the root unit of <paramref name="audioUnit"/>.
     /// </summary>
-    ///
     /// <param name="audioUnit">The unit that contains the parameter.</param>
     /// <param name="id">Parameter identifier.</param>
     /// <param name="title">Parameter title.</param>
     /// <param name="defaultPlainValue">Default plain value.</param>
-    ///
     /// <param name="shortTitle">Short parameter title.</param>
     /// <param name="units">Unit label of the value (for example, "dB").</param>
     /// <param name="stepCount">Number of discrete steps. 0 for a continuous parameter.</param>
@@ -179,7 +177,7 @@ public abstract class AudioParameter : IAudioParameter
 
         AudioUnit = audioUnit;
         _normalizedValue = _parameterInfo.DefaultNormalizedValue;
-        audioUnit.AudioModel.AddParameter(this);
+        audioUnit.AddParameter(this);
     }
 
     /// <summary>
@@ -251,14 +249,12 @@ public readonly ref struct AudioParameterEditing(AudioParameter parameter)
 /// <summary>
 /// Represents a continuous parameter whose plain value is linearly mapped from [<paramref name="minimum"/>, <paramref name="maximum"/>] to [0, 1].
 /// </summary>
-///
 /// <param name="audioUnit">The unit that contains the parameter.</param>
 /// <param name="id">Parameter identifier.</param>
 /// <param name="title">Parameter title.</param>
 /// <param name="defaultPlainValue">Default plain value.</param>
 /// <param name="minimum">Minimum plain value.</param>
 /// <param name="maximum">Maximum plain value.</param>
-///
 /// <param name="shortTitle">Short parameter title.</param>
 /// <param name="units">Unit label of the value (for example, "dB").</param>
 /// <param name="flags">Parameter flags.</param>
@@ -309,67 +305,59 @@ public abstract class ContinuousAudioParameter(
 /// <summary>
 /// Represents a discrete parameter whose plain value is quantized into <see cref="StepCount"/> steps between <see cref="Minimum"/> and <see cref="Maximum"/>.
 /// </summary>
-public abstract class DiscreteAudioParameter : AudioParameter, IAudioParameter<double>
+/// <param name="audioUnit">The unit that contains the parameter.</param>
+/// <param name="id">Parameter identifier.</param>
+/// <param name="title">Parameter title.</param>
+/// <param name="defaultPlainValue">Default plain value.</param>
+/// <param name="minimum">Minimum plain value.</param>
+/// <param name="maximum">Maximum plain value.</param>
+/// <param name="stepCount">Number of discrete steps. Must be positive.</param>
+/// <param name="shortTitle">Short parameter title.</param>
+/// <param name="units">Unit label of the value (for example, "dB").</param>
+/// <param name="flags">Parameter flags.</param>
+/// <exception cref="ArgumentOutOfRangeException"><paramref name="stepCount"/> is zero or negative.</exception>
+public class DiscreteAudioParameter(
+    AudioUnit audioUnit,
+    uint id,
+    string title,
+    double defaultPlainValue,
+    double minimum,
+    double maximum,
+    int stepCount,
+    string shortTitle = "",
+    string units = "",
+    ParameterFlags flags = ParameterFlags.CanAutomate | ParameterFlags.IsWrapAround)
+    : AudioParameter(audioUnit, id, title, defaultPlainValue, shortTitle, units, stepCount, flags), IAudioParameter<double>
 {
-    private readonly double _coefficient;
+    private readonly double _coefficient = (maximum - minimum) / stepCount;
 
     /// <summary>
     /// Minimum plain value.
     /// </summary>
-    public double Minimum { get; }
+    public double Minimum { get; } = minimum;
 
     /// <summary>
     /// Maximum plain value.
     /// </summary>
-    public double Maximum { get; }
+    public double Maximum { get; } = maximum;
 
     /// <summary>
     /// Number of discrete steps.
     /// For example, 127 for min = 0, max = 127 and step = 1.
     /// </summary>
-    public int StepCount { get; }
-
-    /// <summary>
-    /// Initializes a new discrete parameter.
-    /// </summary>
-    ///
-    /// <param name="audioUnit">The unit that contains the parameter.</param>
-    /// <param name="id">Parameter identifier.</param>
-    /// <param name="title">Parameter title.</param>
-    /// <param name="defaultPlainValue">Default plain value.</param>
-    /// <param name="minimum">Minimum plain value.</param>
-    /// <param name="maximum">Maximum plain value.</param>
-    /// <param name="stepCount">Number of discrete steps. Must be positive.</param>
-    ///
-    /// <param name="shortTitle">Short parameter title.</param>
-    /// <param name="units">Unit label of the value (for example, "dB").</param>
-    /// <param name="flags">Parameter flags.</param>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="stepCount"/> is zero or negative.</exception>
-    public DiscreteAudioParameter(
-        AudioUnit audioUnit,
-        uint id,
-        string title,
-        double defaultPlainValue,
-        double minimum,
-        double maximum,
-        int stepCount,
-        string shortTitle = "",
-        string units = "",
-        ParameterFlags flags = ParameterFlags.CanAutomate | ParameterFlags.IsWrapAround)
-        : base(audioUnit, id, title, defaultPlainValue, shortTitle, units, stepCount, flags)
-    {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(stepCount);
-        _coefficient = (maximum - minimum) / StepCount;
-        StepCount = stepCount;
-        Minimum = minimum;
-        Maximum = maximum;
-    }
+    public int StepCount { get; } = EnforcePositive(stepCount);
 
     /// <inheritdoc />
     public double Value
     {
         get => PlainValue;
         set => PlainValue = value;
+    }
+
+    private static int EnforcePositive(int stepCount)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(stepCount);
+        return stepCount;
     }
 
     /// <inheritdoc />
@@ -388,16 +376,14 @@ public abstract class DiscreteAudioParameter : AudioParameter, IAudioParameter<d
 /// <summary>
 /// Represents an on/off parameter. The normalized value is 0 for off and 1 for on.
 /// </summary>
-///
 /// <param name="audioUnit">The unit that contains the parameter.</param>
 /// <param name="id">Parameter identifier.</param>
 /// <param name="title">Parameter title.</param>
 /// <param name="defaultPlainValue">Default value.</param>
-///
 /// <param name="shortTitle">Short parameter title.</param>
 /// <param name="units">Unit label of the value (for example, "dB").</param>
 /// <param name="flags">Parameter flags.</param>
-public abstract class BoolAudioParameter(
+public class BoolAudioParameter(
     AudioUnit audioUnit,
     uint id,
     string title,
@@ -442,46 +428,33 @@ public abstract class BoolAudioParameter(
 /// <summary>
 /// Represents a parameter that selects one string from a list. The plain value is the index of the selected string.
 /// </summary>
-public abstract class StringListAudioParameter : AudioParameter, IAudioParameter<string>
+/// <param name="audioUnit">The unit that contains the parameter.</param>
+/// <param name="id">Parameter identifier.</param>
+/// <param name="title">Parameter title.</param>
+/// <param name="list">The choice list. Must contain two or more elements.</param>
+/// <param name="defaultIndex">Index of the default choice.</param>
+/// <param name="shortTitle">Short parameter title.</param>
+/// <param name="units">Unit label of the value (for example, "dB").</param>
+/// <param name="flags">Parameter flags.</param>
+/// <exception cref="ArgumentException"><paramref name="list"/> contains fewer than two elements.</exception>
+/// <exception cref="ArgumentOutOfRangeException"><paramref name="defaultIndex"/> is out of range.</exception>
+public class StringListAudioParameter(
+    AudioUnit audioUnit,
+    uint id,
+    string title,
+    string[] list,
+    int defaultIndex,
+    string shortTitle = "",
+    string units = "",
+    ParameterFlags flags = ParameterFlags.CanAutomate | ParameterFlags.IsWrapAround | ParameterFlags.IsList)
+    : AudioParameter(audioUnit, id, title, defaultIndex, shortTitle, units, list.Length - 1, flags), IAudioParameter<string>
 {
-    private readonly string[] _list;
+    private readonly string[] _list = Validate(list, defaultIndex);
 
     /// <summary>
     /// Gets the choice list.
     /// </summary>
     public ReadOnlySpan<string> List => _list;
-
-    /// <summary>
-    /// Initializes a new string list parameter.
-    /// </summary>
-    ///
-    /// <param name="audioUnit">The unit that contains the parameter.</param>
-    /// <param name="id">Parameter identifier.</param>
-    /// <param name="title">Parameter title.</param>
-    /// <param name="list">The choice list. Must contain two or more elements.</param>
-    /// <param name="defaultIndex">Index of the default choice.</param>
-    ///
-    /// <param name="shortTitle">Short parameter title.</param>
-    /// <param name="units">Unit label of the value (for example, "dB").</param>
-    /// <param name="flags">Parameter flags.</param>
-    /// <exception cref="ArgumentException"><paramref name="list"/> contains fewer than two elements.</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="defaultIndex"/> is out of range.</exception>
-    public StringListAudioParameter(
-        AudioUnit audioUnit,
-        uint id,
-        string title,
-        string[] list,
-        int defaultIndex,
-        string shortTitle = "",
-        string units = "",
-        ParameterFlags flags = ParameterFlags.CanAutomate | ParameterFlags.IsWrapAround | ParameterFlags.IsList)
-        : base(audioUnit, id, title, defaultIndex, shortTitle, units, list.Length - 1, flags)
-    {
-        if (list.Length <= 1) throw new ArgumentException("The array must contain two or more elements.", nameof(list));
-        if (list.Length <= (uint)defaultIndex) throw new ArgumentOutOfRangeException(nameof(defaultIndex));
-
-        _list = list;
-    }
 
     /// <inheritdoc />
     public string Value
@@ -502,6 +475,13 @@ public abstract class StringListAudioParameter : AudioParameter, IAudioParameter
         }
     }
 
+    private static string[] Validate(string[] list, int defaultIndex)
+    {
+        ArgumentNullException.ThrowIfNull(list);
+        if (list.Length <= 1) throw new ArgumentException("The array must contain two or more elements.", nameof(list));
+        if (list.Length <= (uint)defaultIndex) throw new ArgumentOutOfRangeException(nameof(defaultIndex));
+        return list;
+    }
     /// <inheritdoc />
     public override double NormalizedToPlain(double normalizedValue)
     {

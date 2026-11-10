@@ -45,7 +45,7 @@ public class AudioPluginFactory(PFactoryInfo factoryInfo) : IPluginFactory3
 
     HResult IPluginFactory.GetClassInfo(int index, out PClassInfo info)
     {
-        if (_classInfos.Count <= index)
+        if ((uint)_classInfos.Count <= (uint)index)
         {
             info = default;
             return HResult.InvalidArgument;
@@ -57,7 +57,7 @@ public class AudioPluginFactory(PFactoryInfo factoryInfo) : IPluginFactory3
 
     HResult IPluginFactory2.GetClassInfo2(int index, out PClassInfo2 info)
     {
-        if (_classInfos.Count <= index)
+        if ((uint)_classInfos.Count <= (uint)index)
         {
             info = default;
             return HResult.InvalidArgument;
@@ -69,7 +69,7 @@ public class AudioPluginFactory(PFactoryInfo factoryInfo) : IPluginFactory3
 
     HResult IPluginFactory3.GetClassInfoUnicode(int index, out PClassInfoW info)
     {
-        if (_classInfos.Count <= index)
+        if ((uint)_classInfos.Count <= (uint)index)
         {
             info = default;
             return HResult.InvalidArgument;

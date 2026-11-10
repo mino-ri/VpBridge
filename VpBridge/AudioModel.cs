@@ -7,7 +7,6 @@ namespace VpBridge;
 /// Represents a root unit that holds all parameters and units of a plugin.
 /// An instance is created for each of the edit controller and the audio processor.
 /// </summary>
-/// <param name="controller">Parent <see cref="EditControllerBase"/>. Null if this is used by the audio processor.</param>
 /// <param name="name">Unit name.</param>
 /// <param name="programListId">Id of program list used in unit. (<see cref="UnitInfo.NoProgramListId"/> for no programs)</param>
 public class AudioModel(string name, int programListId = UnitInfo.NoProgramListId)
@@ -65,10 +64,19 @@ public class AudioModel(string name, int programListId = UnitInfo.NoProgramListI
     }
 
     /// <summary>
-    /// Gets the unit with the specified unidId.
+    /// Requests the host to restart the component. Has no effect if this has no edit controller.
+    /// </summary>
+    /// <param name="flags">The reasons of the restart.</param>
+    public void RestartComponent(RestartFlags flags)
+    {
+        _controller?.RestartComponent(flags);
+    }
+
+    /// <summary>
+    /// Gets the unit with the specified identifier.
     /// </summary>
     /// <param name="id">The unit identifier.</param>
-    /// <param name="value">When this method returns <see langword="true"/>, contains the unit.</param>
+    /// <param name="unit">When this method returns <see langword="true"/>, contains the unit.</param>
     /// <returns><see langword="true"/> if the unit exists; otherwise, <see langword="false"/>.</returns>
     public bool TryGetUnitById(int id, [NotNullWhen(true)] out AudioUnit? unit)
     {
@@ -84,6 +92,25 @@ public class AudioModel(string name, int programListId = UnitInfo.NoProgramListI
     public bool TryGetProgramListById(int id, [NotNullWhen(true)] out AudioProgramList? programList)
     {
         return _programListMap.TryGetValue(id, out programList);
+    }
+
+    /// <summary>
+    /// Load the parameter changes into the model.
+    /// </summary>
+    /// <param name="processData">The process data passed from <see cref="AudioProcessorBase.Process(in ProcessData)"/>.</param>
+    public void LoadModel(in ProcessData processData)
+    {
+        IContainer<uint, IAudioParameter> container = this;
+        foreach (var queue in processData.InputParameterChanges)
+        {
+            if (queue.GetPoint(queue.GetPointCount(), out _, out var normalized) == HResult.Ok)
+            {
+                if (double.IsFinite(normalized) && container.TryGetById(queue.GetParameterId(), out var parameter))
+                {
+                    parameter.NormalizedValue = normalized;
+                }
+            }
+        }
     }
 
     ReadOnlySpan<IAudioUnit> IContainer<int, IAudioUnit>.GetAll()

@@ -1,5 +1,3 @@
-using System.Xml.Linq;
-
 namespace VpBridge;
 
 /// <summary>
@@ -79,8 +77,8 @@ public class AudioProgramList : IAudioProgramList
     /// <param name="id">Program list identifier.</param>
     /// <param name="name">Program list name.</param>
     /// <param name="programs">The programs. Must contain one or more elements.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="audioModel"/> is null.</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="programCount"/> is zero or negative.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="audioModel"/> or <paramref name="programs"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="programs"/> is empty.</exception>
     /// <exception cref="ArgumentException">A program list with the same <paramref name="id"/> is already registered.</exception>
     public AudioProgramList(AudioModel audioModel, int id, string name, AudioProgram[] programs)
     {
@@ -114,7 +112,7 @@ public class AudioProgramList : IAudioProgramList
     }
 
     /// <inheritdoc />
-    /// <remarks>The default implementation returns <see langword="false"/>.</remarks>
+    /// <remarks>The default implementation returns <see cref="AudioProgram.HasPitchNames"/> of the program.</remarks>
     public virtual bool HasProgramPitchNames(int programIndex)
     {
         return (uint)programIndex < (uint)_programs.Length &&
@@ -122,7 +120,7 @@ public class AudioProgramList : IAudioProgramList
     }
 
     /// <inheritdoc />
-    /// <remarks>The default implementation returns <see langword="false"/>.</remarks>
+    /// <remarks>The default implementation looks up <see cref="AudioProgram.PitchNames"/> of the program.</remarks>
     public virtual bool TryGetProgramPitchName(int programIndex, short midiPitch, out string pitchName)
     {
         if ((uint)programIndex < (uint)_programs.Length)
@@ -148,8 +146,9 @@ public class AudioProgramList : IAudioProgramList
     }
 
     /// <summary>
-    /// Applies the parameter values of a program to the parameters contained in <paramref name="audioUnit"/> and its descendants.
-    /// Values are applied without notifying the host.
+    /// Applies the parameter values of a program to the parameters contained in <paramref name="audioUnit"/> and its descendants,
+    /// then requests the host to re-read parameter values by <see cref="AudioModel.RestartComponent(RestartFlags)"/>
+    /// with <see cref="RestartFlags.ParamValuesChanged"/>.
     /// </summary>
     /// <param name="programIndex">The index of the program.</param>
     /// <param name="audioUnit">The unit to apply the program to.</param>
@@ -165,6 +164,7 @@ public class AudioProgramList : IAudioProgramList
             throw new ArgumentOutOfRangeException(nameof(programIndex));
 
         _programs[programIndex].ApplyParameterValues(audioUnit);
+        AudioModel.RestartComponent(RestartFlags.ParamValuesChanged);
     }
 
     /// <summary>
@@ -184,9 +184,9 @@ public class AudioProgramList : IAudioProgramList
 }
 
 /// <summary>
-/// Represents the audio program contianed in <see cref="AudioProgramList"/>.
+/// Represents the audio program contained in <see cref="AudioProgramList"/>.
 /// </summary>
-/// <param name="name"></param>
+/// <param name="name">Program name.</param>
 public class AudioProgram(string name)
 {
     private Dictionary<uint, double> _parameterValues = [];

@@ -159,7 +159,7 @@ public abstract class AudioParameter : IAudioParameter
         string shortTitle = "",
         string units = "",
         int stepCount = 0,
-        ParameterFlags flags = ParameterFlags.CanAutomate | ParameterFlags.IsWrapAround)
+        ParameterFlags flags = ParameterFlags.CanAutomate)
     {
         ArgumentNullException.ThrowIfNull(audioUnit);
 
@@ -207,6 +207,12 @@ public abstract class AudioParameter : IAudioParameter
     public virtual double NormalizedToPlain(double normalizedValue) => normalizedValue;
 
     /// <inheritdoc />
+    /// <remarks>
+    /// This method is called from the constructor of <see cref="AudioParameter"/> to compute the default normalized value,
+    /// before the constructor body of a derived class runs.
+    /// When overriding, do not depend on fields assigned in the constructor body of the derived class;
+    /// initialize such fields with field initializers (including primary constructor parameters) instead.
+    /// </remarks>
     public virtual double PlainToNormalized(double plainValue) => plainValue;
 
     /// <inheritdoc />
@@ -258,7 +264,8 @@ public readonly ref struct AudioParameterEditing(AudioParameter parameter)
 /// <param name="shortTitle">Short parameter title.</param>
 /// <param name="units">Unit label of the value (for example, "dB").</param>
 /// <param name="flags">Parameter flags.</param>
-public abstract class ContinuousAudioParameter(
+/// <exception cref="ArgumentException">The minimum and maximum values ​​are the same.</exception>
+public class ContinuousAudioParameter(
     AudioUnit audioUnit,
     uint id,
     string title,
@@ -267,10 +274,10 @@ public abstract class ContinuousAudioParameter(
     double maximum,
     string shortTitle = "",
     string units = "",
-    ParameterFlags flags = ParameterFlags.CanAutomate | ParameterFlags.IsWrapAround)
+    ParameterFlags flags = ParameterFlags.CanAutomate)
     : AudioParameter(audioUnit, id, title, defaultPlainValue, shortTitle, units, 0, flags), IAudioParameter<double>
 {
-    private readonly double _range = maximum - minimum;
+    private readonly double _range = EnforceRange(minimum, maximum);
 
     /// <summary>
     /// Minimum plain value.
@@ -289,6 +296,13 @@ public abstract class ContinuousAudioParameter(
         set => PlainValue = value;
     }
 
+    private static double EnforceRange(double minimum, double maximum)
+    {
+        return maximum == minimum
+            ? throw new ArgumentException("The minimum and maximum values ​​are the same.", nameof(maximum))
+            : maximum - minimum;
+    }
+
     /// <inheritdoc />
     public override double NormalizedToPlain(double normalizedValue)
     {
@@ -298,7 +312,7 @@ public abstract class ContinuousAudioParameter(
     /// <inheritdoc />
     public override double PlainToNormalized(double plainValue)
     {
-        return (plainValue - Minimum) / _range;
+        return Math.Clamp((plainValue - Minimum) / _range, 0.0, 1.0);
     }
 }
 
@@ -316,6 +330,7 @@ public abstract class ContinuousAudioParameter(
 /// <param name="units">Unit label of the value (for example, "dB").</param>
 /// <param name="flags">Parameter flags.</param>
 /// <exception cref="ArgumentOutOfRangeException"><paramref name="stepCount"/> is zero or negative.</exception>
+/// <exception cref="ArgumentException">The minimum and maximum values ​​are the same.</exception>
 public class DiscreteAudioParameter(
     AudioUnit audioUnit,
     uint id,
@@ -326,10 +341,10 @@ public class DiscreteAudioParameter(
     int stepCount,
     string shortTitle = "",
     string units = "",
-    ParameterFlags flags = ParameterFlags.CanAutomate | ParameterFlags.IsWrapAround)
+    ParameterFlags flags = ParameterFlags.CanAutomate)
     : AudioParameter(audioUnit, id, title, defaultPlainValue, shortTitle, units, stepCount, flags), IAudioParameter<double>
 {
-    private readonly double _coefficient = (maximum - minimum) / stepCount;
+    private readonly double _coefficient = EnforceRange(minimum, maximum) / EnforcePositive(stepCount);
 
     /// <summary>
     /// Minimum plain value.
@@ -345,13 +360,20 @@ public class DiscreteAudioParameter(
     /// Number of discrete steps.
     /// For example, 127 for min = 0, max = 127 and step = 1.
     /// </summary>
-    public int StepCount { get; } = EnforcePositive(stepCount);
+    public int StepCount { get; } = stepCount;
 
     /// <inheritdoc />
     public double Value
     {
         get => PlainValue;
         set => PlainValue = value;
+    }
+
+    private static double EnforceRange(double minimum, double maximum)
+    {
+        return maximum == minimum
+            ? throw new ArgumentException("The minimum and maximum values ​​are the same.", nameof(maximum))
+            : maximum - minimum;
     }
 
     private static int EnforcePositive(int stepCount)
@@ -390,7 +412,7 @@ public class BoolAudioParameter(
     bool defaultPlainValue,
     string shortTitle = "",
     string units = "",
-    ParameterFlags flags = ParameterFlags.CanAutomate | ParameterFlags.IsWrapAround)
+    ParameterFlags flags = ParameterFlags.CanAutomate)
     : AudioParameter(audioUnit, id, title, defaultPlainValue ? 1.0 : 0.0, shortTitle, units, 1, flags), IAudioParameter<bool>
 {
     /// <inheritdoc />
@@ -446,7 +468,7 @@ public class StringListAudioParameter(
     int defaultIndex,
     string shortTitle = "",
     string units = "",
-    ParameterFlags flags = ParameterFlags.CanAutomate | ParameterFlags.IsWrapAround | ParameterFlags.IsList)
+    ParameterFlags flags = ParameterFlags.CanAutomate | ParameterFlags.IsList)
     : AudioParameter(audioUnit, id, title, defaultIndex, shortTitle, units, list.Length - 1, flags), IAudioParameter<string>
 {
     private readonly string[] _list = Validate(list, defaultIndex);

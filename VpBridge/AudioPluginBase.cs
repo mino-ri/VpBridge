@@ -6,14 +6,15 @@ namespace VpBridge;
 /// </summary>
 public abstract class AudioPluginBase : IPluginBase, IConnectionPoint
 {
-    private ComRef<IHostApplication> _host = null!;
+    private ComRef<IHostApplication>? _host = null;
     private ComRef<IConnectionPoint>? _peerConnection = null;
 
     /// <summary>
     /// Gets the host application context passed to <see cref="IPluginBase.Initialize(IHostApplication)"/>.
     /// Available only between initialization and termination.
     /// </summary>
-    protected IHostApplication Host => _host.Value;
+    /// <exception cref="InvalidOperationException">This object is not initialized, or has been terminated.</exception>
+    protected IHostApplication Host => _host?.Value ?? throw new InvalidOperationException("The object is not initialized.");
 
     /// <summary>
     /// Called when the host initializes this object.
@@ -59,7 +60,9 @@ public abstract class AudioPluginBase : IPluginBase, IConnectionPoint
     {
         Terminate();
         _host?.Dispose();
+        _host = null;
         _peerConnection?.Dispose();
+        _peerConnection = null;
         return HResult.Ok;
     }
 

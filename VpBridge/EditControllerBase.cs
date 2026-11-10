@@ -142,8 +142,7 @@ public abstract class EditControllerBase : AudioPluginBase, IEditController, IEd
     /// <exception cref="InvalidOperationException">The component handler has not been set by the host.</exception>
     public void BeginEdit(uint parameterId)
     {
-        if (_handler is null) throw new InvalidOperationException("The object is not initialized.");
-        _handler.Value.BeginEdit(parameterId).ThrowIfFailed();
+        _handler?.Value.BeginEdit(parameterId).ThrowIfFailed();
     }
 
     /// <summary>
@@ -153,8 +152,7 @@ public abstract class EditControllerBase : AudioPluginBase, IEditController, IEd
     /// <exception cref="InvalidOperationException">The component handler has not been set by the host.</exception>
     public void EndEdit(uint parameterId)
     {
-        if (_handler is null) throw new InvalidOperationException("The object is not initialized.");
-        _handler.Value.EndEdit(parameterId).ThrowIfFailed();
+        _handler?.Value.EndEdit(parameterId).ThrowIfFailed();
     }
 
     /// <summary>
@@ -166,8 +164,17 @@ public abstract class EditControllerBase : AudioPluginBase, IEditController, IEd
     /// <exception cref="InvalidOperationException">The component handler has not been set by the host.</exception>
     public void PerformEdit(uint parameterId, double normalizedValue)
     {
-        if (_handler is null) throw new InvalidOperationException("The object is not initialized.");
-        _handler.Value.PerformEdit(parameterId, normalizedValue).ThrowIfFailed();
+        _handler?.Value.PerformEdit(parameterId, normalizedValue).ThrowIfFailed();
+    }
+
+    /// <summary>
+    /// Requests the host to restart the component, for example to re-read parameter values.
+    /// </summary>
+    /// <param name="flags">The reasons of the restart.</param>
+    /// <exception cref="InvalidOperationException">The component handler has not been set by the host.</exception>
+    public void RestartComponent(RestartFlags flags)
+    {
+        _handler?.Value.RestartComponent(flags).ThrowIfFailed();
     }
 
     /// <summary>
@@ -193,7 +200,7 @@ public abstract class EditControllerBase : AudioPluginBase, IEditController, IEd
     /// Has no effect if the host does not support <see cref="IComponentHandler2"/>.
     /// </summary>
     /// <param name="state"><see langword="true"/> if there are unsaved changes; otherwise, <see langword="false"/>.</param>
-    protected void SetDirty(bool state)
+    public void SetDirty(bool state)
     {
         _handler2?.Value.SetDirty(state).ThrowIfFailed();
     }
@@ -230,8 +237,12 @@ public abstract class EditControllerBase : AudioPluginBase, IEditController, IEd
 
     HResult IEditController.SetComponentHandler(IComponentHandler handler)
     {
+        var previousHandler = _handler;
+        var previousHandler2 = _handler2;
         _handler = handler.Retain();
         handler.TryQueryInterface(out _handler2);
+        previousHandler?.Dispose();
+        previousHandler2?.Dispose();
         return HResult.Ok;
     }
 
@@ -459,8 +470,8 @@ public interface IContainer<TKey, TValue>
 /// <summary>
 /// Represents implementation of <see cref="IContainer{TKey, TValue}"/>.
 /// </summary>
-/// <typeparam name="TKey"></typeparam>
-/// <typeparam name="TValue"></typeparam>
+/// <typeparam name="TKey">The identifier type.</typeparam>
+/// <typeparam name="TValue">The element type.</typeparam>
 public class Container<TKey, TValue> : IContainer<TKey, TValue>, IEnumerable<TValue>
     where TKey : notnull
 {

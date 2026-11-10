@@ -73,7 +73,7 @@ public interface IAudioParameter<T> : IAudioParameter
 /// Delegate type for <see cref="AudioParameter.ValueChanged"/>.
 /// </summary>
 /// <param name="sender"><see cref="AudioParameter"/> its value has been changed.</param>
-/// <param name="normalizedValue">Value after the change.</param>
+/// <param name="normalizedValue">Normalized value after the change.</param>
 public delegate void ParameterChangedEventHandler(AudioParameter sender, double normalizedValue);
 
 /// <summary>
@@ -109,10 +109,19 @@ public abstract class AudioParameter : IAudioParameter
             if (_normalizedValue != value)
             {
                 _normalizedValue = value;
+                OnNormalizedValueChanged(value);
                 ValueChanged?.Invoke(this, value);
+                AudioUnit.OnParameterValueChanged(this, value);
             }
         }
     }
+
+    /// <summary>
+    /// Called when <see cref="IAudioParameter.NormalizedValue"/> or <see cref="PlainValue"/> is changed,
+    /// before <see cref="ValueChanged"/> and <see cref="AudioUnit.ParameterValueChanged"/> occur.
+    /// </summary>
+    /// <param name="normalizedValue">Normalized value after the change.</param>
+    protected virtual void OnNormalizedValueChanged(double normalizedValue) { }
 
     /// <summary>
     /// Plain value for display and standard usage.
@@ -188,7 +197,7 @@ public abstract class AudioParameter : IAudioParameter
     /// If the value change completes immediately, dispose this object after the value has been changed.
     /// Otherwise, call <see cref="EndEdit"/> later.
     /// </returns>
-    public AudioParameterEditing BeginEdit()
+    public Editing BeginEdit()
     {
         AudioModel.BeginEdit(this);
         return new(this);
@@ -236,19 +245,19 @@ public abstract class AudioParameter : IAudioParameter
             return false;
         }
     }
-}
 
-/// <summary>
-/// When disposing, calls <see cref="AudioParameter.EndEdit"/>.
-/// </summary>
-public readonly ref struct AudioParameterEditing(AudioParameter parameter)
-{
     /// <summary>
-    /// Calls <see cref="AudioParameter.EndEdit"/>.
+    /// When disposing, calls <see cref="EndEdit"/>.
     /// </summary>
-    public readonly void Dispose()
+    public readonly ref struct Editing(AudioParameter parameter)
     {
-        parameter.EndEdit();
+        /// <summary>
+        /// Calls <see cref="EndEdit"/>.
+        /// </summary>
+        public readonly void Dispose()
+        {
+            parameter.EndEdit();
+        }
     }
 }
 
@@ -528,6 +537,117 @@ public class StringListAudioParameter(
         for (var i = 0; i < _list.Length; i++)
         {
             if (value == _list[i])
+            {
+                normalizedValue = PlainToNormalized(i);
+                return true;
+            }
+        }
+
+        normalizedValue = default;
+        return false;
+    }
+}
+
+/// <summary>
+/// Represents a parameter that selects a program of <see cref="AudioProgramList"/> (a parameter with <see cref="ParameterFlags.IsProgramChange"/>).
+/// The plain value is the index of the selected program.
+/// When the value is changed, the selected program is applied to <see cref="AudioParameter.AudioUnit"/> by <see cref="AudioProgramList.ApplyProgram(int, VpBridge.AudioUnit)"/>,
+/// except while <see cref="AudioUnit.LoadState(IBStream)"/> is in progress.
+/// </summary>
+/// <param name="audioUnit">The unit that contains the parameter. Its <see cref="UnitInfo.ProgramListId"/> must be the identifier of <paramref name="programList"/>.</param>
+/// <param name="id">Parameter identifier.</param>
+/// <param name="title">Parameter title.</param>
+/// <param name="programList">The program list to select a program from. Must belong to the same model as <paramref name="audioUnit"/>.</param>
+/// <param name="defaultProgramIndex">Index of the default program.</param>
+/// <param name="shortTitle">Short parameter title.</param>
+/// <param name="flags">Parameter flags. <see cref="ParameterFlags.IsProgramChange"/> is always added.</param>
+/// <exception cref="ArgumentNullException"><paramref name="programList"/> is null.</exception>
+/// <exception cref="ArgumentException">
+/// <paramref name="programList"/> does not belong to the model of <paramref name="audioUnit"/>,
+/// or <see cref="UnitInfo.ProgramListId"/> of <paramref name="audioUnit"/> is not the identifier of <paramref name="programList"/>.
+/// </exception>
+/// <exception cref="ArgumentOutOfRangeException"><paramref name="defaultProgramIndex"/> is out of range.</exception>
+public class ProgramChangeAudioParameter(
+    AudioUnit audioUnit,
+    uint id,
+    string title,
+    AudioProgramList programList,
+    int defaultProgramIndex = 0,
+    string shortTitle = "",
+    ParameterFlags flags = ParameterFlags.CanAutomate | ParameterFlags.IsList)
+    : AudioParameter(
+        audioUnit,
+        id,
+        title,
+        defaultProgramIndex,
+        shortTitle,
+        "",
+        programList.Info.ProgramCount - 1,
+        flags | ParameterFlags.IsProgramChange),
+    IAudioParameter<int>
+{
+    /// <summary>
+    /// Gets the program list to select a program from.
+    /// </summary>
+    public AudioProgramList ProgramList { get; } = Validate(audioUnit, programList, defaultProgramIndex);
+
+    /// <summary>
+    /// Index of the selected program.
+    /// </summary>
+    public int Value
+    {
+        get => (int)PlainValue;
+        set => PlainValue = value;
+    }
+
+    private int LastIndex => ProgramList.Info.ProgramCount - 1;
+
+    private static AudioProgramList Validate(AudioUnit audioUnit, AudioProgramList programList, int defaultProgramIndex)
+    {
+        ArgumentNullException.ThrowIfNull(audioUnit);
+        ArgumentNullException.ThrowIfNull(programList);
+        if (programList.AudioModel != audioUnit.AudioModel)
+            throw new ArgumentException("The program list does not belong to the model of the unit.", nameof(programList));
+        if (audioUnit.UnitInfo.ProgramListId != programList.ProgramListId)
+            throw new ArgumentException("The program list id of the unit does not match the program list.", nameof(audioUnit));
+        if ((uint)defaultProgramIndex >= (uint)programList.Info.ProgramCount)
+            throw new ArgumentOutOfRangeException(nameof(defaultProgramIndex));
+        return programList;
+    }
+
+    /// <inheritdoc />
+    /// <remarks>Applies the selected program unless <see cref="AudioUnit.LoadState(IBStream)"/> is in progress.</remarks>
+    protected override void OnNormalizedValueChanged(double normalizedValue)
+    {
+        if (AudioModel.IsLoadingState) return;
+
+        ProgramList.ApplyProgram((int)NormalizedToPlain(normalizedValue), AudioUnit);
+    }
+
+    /// <inheritdoc />
+    public override double NormalizedToPlain(double normalizedValue)
+    {
+        return LastIndex <= 0 ? 0.0 : Math.Round(Math.Clamp(normalizedValue, 0.0, 1.0) * LastIndex);
+    }
+
+    /// <inheritdoc />
+    public override double PlainToNormalized(double plainValue)
+    {
+        return LastIndex <= 0 ? 0.0 : Math.Clamp(Math.Round(plainValue) / LastIndex, 0.0, 1.0);
+    }
+
+    /// <inheritdoc />
+    public override string ToStringValue(double normalizedValue)
+    {
+        return ProgramList.TryGetProgramName((int)NormalizedToPlain(normalizedValue), out var name) ? name : "";
+    }
+
+    /// <inheritdoc />
+    public override bool TryParseValue(string value, out double normalizedValue)
+    {
+        for (var i = 0; i <= LastIndex; i++)
+        {
+            if (ProgramList.TryGetProgramName(i, out var name) && value == name)
             {
                 normalizedValue = PlainToNormalized(i);
                 return true;

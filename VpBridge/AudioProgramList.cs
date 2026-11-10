@@ -249,13 +249,16 @@ public class AudioProgram(string name)
     /// <summary>
     /// Applies the parameter values of a program to the parameters contained in <paramref name="audioUnit"/> and its descendants.
     /// Values are applied without notifying the host.
+    /// Parameters with <see cref="ParameterFlags.IsProgramChange"/> are not changed, so that applying a program does not select another program.
     /// </summary>
     /// <param name="audioUnit">The unit to apply the program to.</param>
     public void ApplyParameterValues(IContainer<uint, IAudioParameter> audioUnit)
     {
         foreach (var (parameterId, normalizedValue) in _parameterValues)
         {
-            if (double.IsFinite(normalizedValue) && audioUnit.TryGetById(parameterId, out var parameter))
+            if (double.IsFinite(normalizedValue) &&
+                audioUnit.TryGetById(parameterId, out var parameter) &&
+                !parameter.ParameterInfo.Flags.HasFlag(ParameterFlags.IsProgramChange))
             {
                 parameter.NormalizedValue = normalizedValue;
             }

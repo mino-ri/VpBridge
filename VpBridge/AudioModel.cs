@@ -18,6 +18,11 @@ public class AudioModel(string name, int programListId = UnitInfo.NoProgramListI
     private readonly Dictionary<int, AudioProgramList> _programListMap = [];
     private EditControllerBase? _controller;
 
+    /// <summary>
+    /// Gets whether <see cref="AudioUnit.LoadState(IBStream)"/> of a unit in this model is in progress.
+    /// </summary>
+    internal bool IsLoadingState { get; set; }
+
     internal void SetController(EditControllerBase? controller)
     {
         _controller = controller;
@@ -101,14 +106,44 @@ public class AudioModel(string name, int programListId = UnitInfo.NoProgramListI
     public void LoadModel(in ProcessData processData)
     {
         IContainer<uint, IAudioParameter> container = this;
+
+        using var aggregation = BeginAggregateEvent();
         foreach (var queue in processData.InputParameterChanges)
         {
-            if (queue.GetPoint(queue.GetPointCount(), out _, out var normalized) == HResult.Ok)
+            if (queue.GetPoint(queue.GetPointCount() - 1, out _, out var normalized) == HResult.Ok)
             {
                 if (double.IsFinite(normalized) && container.TryGetById(queue.GetParameterId(), out var parameter))
                 {
                     parameter.NormalizedValue = normalized;
                 }
+            }
+        }
+    }
+
+    /// <inheritdoc />
+    public override EventAggregation BeginAggregateEvent()
+    {
+        var result = base.BeginAggregateEvent();
+        foreach (var unit in _units)
+        {
+            if (unit != this)
+            {
+                unit.BeginAggregateEvent();
+            }
+        }
+
+        return result;
+    }
+
+    /// <inheritdoc />
+    public override void EndAggregateEvent()
+    {
+        base.EndAggregateEvent();
+        foreach (var unit in _units)
+        {
+            if (unit != this)
+            {
+                unit.EndAggregateEvent();
             }
         }
     }

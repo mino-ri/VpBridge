@@ -20,6 +20,28 @@ public interface IAudioUnit
 }
 
 /// <summary>
+/// Represents a single parameter change in <see cref="UnitParameterChangedEventHandler"/>. 
+/// </summary>
+public struct ParameterValueChange
+{
+    /// <summary>
+    /// <see cref="AudioParameter"/> its value has been changed.
+    /// </summary>
+    public AudioParameter Sender;
+
+    /// <summary>
+    /// Normalized value after the change.
+    /// </summary>
+    public double NormalizedValue;
+}
+
+/// <summary>
+/// Delegate type for <see cref="AudioUnit.ParameterValueChanged"/>.
+/// </summary>
+/// <param name="valueChanges">All parameter changes within the aggregation period.</param>
+public delegate void UnitParameterChangedEventHandler(ReadOnlySpan<ParameterValueChange> valueChanges);
+
+/// <summary>
 /// Represents implementation of <see cref="IAudioUnit"/> for <see cref="VpBridge.AudioModel"/>.
 /// The unit is registered to <see cref="AudioModel"/> when constructed.
 /// </summary>
@@ -27,6 +49,9 @@ public class AudioUnit : IAudioUnit, IContainer<uint, IAudioParameter>
 {
     private readonly List<AudioParameter> _parameters = [];
     private readonly Dictionary<uint, AudioParameter> _parameterMap = [];
+    private readonly ParameterValueChange[] _parameterValueChanges = new ParameterValueChange[128];
+    private int _parameterChangedCount;
+    private bool _aggregatingParameterChanged;
 
     /// <inheritdoc />
     public int UnitId => UnitInfo.Id;
@@ -43,6 +68,11 @@ public class AudioUnit : IAudioUnit, IContainer<uint, IAudioParameter>
     /// Root Unit.
     /// </summary>
     public AudioModel AudioModel { get; }
+
+    /// <summary>
+    /// Occurs when <see cref="IAudioParameter.NormalizedValue"/> or <see cref="AudioParameter.PlainValue"/> in this unit is changed.
+    /// </summary>
+    public event UnitParameterChangedEventHandler? ParameterValueChanged;
 
     /// <summary>
     /// Initializes a new unit and registers it to the root unit.
@@ -74,17 +104,27 @@ public class AudioUnit : IAudioUnit, IContainer<uint, IAudioParameter>
     /// Reads parameter values from a stream written by <see cref="SaveState(IBStream)"/>, from the current position to the end.
     /// Entries with unknown parameter identifiers or non-finite values are ignored.
     /// Values are applied without notifying the host.
+    /// Changing the value of <see cref="ProgramChangeAudioParameter"/> does not apply the program while loading.
     /// </summary>
     /// <param name="state">The stream to read from.</param>
     public virtual void LoadState(IBStream state)
     {
         var entrySpan = state.ReadAll(stackalloc StateEntry[21]);
-        foreach (var entry in entrySpan)
+        var wasLoadingState = AudioModel.IsLoadingState;
+        AudioModel.IsLoadingState = true;
+        try
         {
-            if (double.IsFinite(entry.Value) && _parameterMap.TryGetValue(entry.ParameterId, out var parameter))
+            foreach (var entry in entrySpan)
             {
-                ((IAudioParameter)parameter).NormalizedValue = entry.Value;
+                if (double.IsFinite(entry.Value) && _parameterMap.TryGetValue(entry.ParameterId, out var parameter))
+                {
+                    ((IAudioParameter)parameter).NormalizedValue = entry.Value;
+                }
             }
+        }
+        finally
+        {
+            AudioModel.IsLoadingState = wasLoadingState;
         }
     }
 
@@ -121,6 +161,66 @@ public class AudioUnit : IAudioUnit, IContainer<uint, IAudioParameter>
         return _parameterMap.TryGetValue(id, out parameter);
     }
 
+    /// <summary>
+    /// Notifies the parameter change.
+    /// </summary>
+    /// <param name="sender"><see cref="AudioParameter"/> its value has been changed.</param>
+    /// <param name="normalizedValue">Normalized value after the change.</param>
+    public void OnParameterValueChanged(AudioParameter sender, double normalizedValue)
+    {
+        if (_aggregatingParameterChanged)
+        {
+            if (_parameterChangedCount >= _parameterValueChanges.Length)
+            {
+                ParameterValueChanged?.Invoke(_parameterValueChanges);
+                _parameterChangedCount = 0;
+            }
+
+            _parameterValueChanges[_parameterChangedCount].Sender = sender;
+            _parameterValueChanges[_parameterChangedCount].NormalizedValue = normalizedValue;
+            _parameterChangedCount++;
+        }
+        else
+        {
+            ParameterValueChanged?.Invoke([new ParameterValueChange
+            {
+                Sender = sender,
+                NormalizedValue = normalizedValue,
+            }]);
+        }
+
+        Parent?.OnParameterValueChanged(sender, normalizedValue);
+    }
+
+    /// <summary>
+    /// Begins aggregation to the parameter change event.
+    /// </summary>
+    /// <returns>
+    /// If the value changes completes immediately, dispose this object after the all values has been changed.
+    /// Otherwise, call <see cref="EndAggregateEvent"/> later.
+    /// </returns>
+    public virtual EventAggregation BeginAggregateEvent()
+    {
+        _aggregatingParameterChanged = true;
+        _parameterChangedCount = 0;
+        return new(this);
+    }
+
+    /// <summary>
+    /// Ends aggregation to the parameter change event.
+    /// If there is any parameter changes, <see cref="ParameterValueChanged"/> occurs.
+    /// </summary>
+    public virtual void EndAggregateEvent()
+    {
+        _aggregatingParameterChanged = false;
+        if (_parameterChangedCount > 0 && ParameterValueChanged is { })
+        {
+            ParameterValueChanged(_parameterValueChanges.AsSpan()[.._parameterChangedCount]);
+        }
+
+        _parameterChangedCount = 0;
+    }
+
     internal void AddParameter(AudioParameter parameter)
     {
         _parameterMap.Add(parameter.ParameterId, parameter);
@@ -150,5 +250,19 @@ public class AudioUnit : IAudioUnit, IContainer<uint, IAudioParameter>
     {
         public double Value;
         public uint ParameterId;
+    }
+
+    /// <summary>
+    /// When disposing, calls <see cref="EndAggregateEvent"/>.
+    /// </summary>
+    public ref struct EventAggregation(AudioUnit audioUnit)
+    {
+        /// <summary>
+        /// Calls <see cref="EndAggregateEvent"/>.
+        /// </summary>
+        public readonly void Dispose()
+        {
+            audioUnit.EndAggregateEvent();
+        }
     }
 }

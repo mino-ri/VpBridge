@@ -139,7 +139,6 @@ public abstract class EditControllerBase : AudioPluginBase, IEditController, IEd
     /// Notifies the host that editing of a parameter begins.
     /// </summary>
     /// <param name="parameterId">The identifier of the parameter.</param>
-    /// <exception cref="InvalidOperationException">The component handler has not been set by the host.</exception>
     public void BeginEdit(uint parameterId)
     {
         _handler?.Value.BeginEdit(parameterId).ThrowIfFailed();
@@ -149,7 +148,6 @@ public abstract class EditControllerBase : AudioPluginBase, IEditController, IEd
     /// Notifies the host that editing of a parameter ends.
     /// </summary>
     /// <param name="parameterId">The identifier of the parameter.</param>
-    /// <exception cref="InvalidOperationException">The component handler has not been set by the host.</exception>
     public void EndEdit(uint parameterId)
     {
         _handler?.Value.EndEdit(parameterId).ThrowIfFailed();
@@ -161,7 +159,6 @@ public abstract class EditControllerBase : AudioPluginBase, IEditController, IEd
     /// </summary>
     /// <param name="parameterId">The identifier of the parameter.</param>
     /// <param name="normalizedValue">The new normalized value.</param>
-    /// <exception cref="InvalidOperationException">The component handler has not been set by the host.</exception>
     public void PerformEdit(uint parameterId, double normalizedValue)
     {
         _handler?.Value.PerformEdit(parameterId, normalizedValue).ThrowIfFailed();
@@ -171,7 +168,6 @@ public abstract class EditControllerBase : AudioPluginBase, IEditController, IEd
     /// Requests the host to restart the component, for example to re-read parameter values.
     /// </summary>
     /// <param name="flags">The reasons of the restart.</param>
-    /// <exception cref="InvalidOperationException">The component handler has not been set by the host.</exception>
     public void RestartComponent(RestartFlags flags)
     {
         _handler?.Value.RestartComponent(flags).ThrowIfFailed();

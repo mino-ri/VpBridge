@@ -23,10 +23,8 @@ internal static partial class ComObjectMarshaller
         Typed<TInterface>.Implementation = implementation;
     }
 
-    /// <summary>
-    /// マネージドオブジェクトをネイティブ COM オブジェクトに変換します。
-    /// ネイティブポインターは、この変換のために参照カウントが1確保されます。
-    /// </summary>
+    // マネージドオブジェクトをネイティブ COM オブジェクトに変換します。
+    // ネイティブポインターは、この変換のために参照カウントが1確保されます。
     private static unsafe ComPtr QueryNativeInterface(IUnknown? managed, Guid* iid, bool weak)
     {
         if (managed is null)
@@ -58,10 +56,8 @@ internal static partial class ComObjectMarshaller
         return comPtr;
     }
 
-    /// <summary>
-    /// マネージドオブジェクトをネイティブ COM オブジェクトに変換します。
-    /// ネイティブポインターは、この変換のために参照カウントを新たに1確保されますが、<paramref name="scopedComPtr"/> を using ステートメントで使うことで有効期限を制御します。
-    /// </summary>
+    // マネージドオブジェクトをネイティブ COM オブジェクトに変換します。
+    // ネイティブポインターは、この変換のために参照カウントを新たに1確保されますが、ScopedComPtr を using ステートメントで使うことで有効期限を制御します。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static unsafe ScopedComPtr ToNativeIn<T>(T? managed)
         where T : class, IUnknown
@@ -69,10 +65,8 @@ internal static partial class ComObjectMarshaller
         return new(QueryNativeInterface(managed, GetIid<T>(), false));
     }
 
-    /// <summary>
-    /// マネージドオブジェクトをネイティブ COM オブジェクトに変換します。
-    /// <paramref name="managed"/> が保持している参照があれば、戻り値に移譲されます。
-    /// </summary>
+    // マネージドオブジェクトをネイティブ COM オブジェクトに変換します。
+    // managed が保持している参照があれば、戻り値に移譲されます。
     public static unsafe nint ToNativeOut<T>(ComRef<T>? managed)
         where T : class, IUnknown
     {
@@ -89,10 +83,8 @@ internal static partial class ComObjectMarshaller
         }
     }
 
-    /// <summary>
-    /// マネージドオブジェクトをネイティブ COM オブジェクトに変換します。
-    /// <paramref name="managed"/> が保持している参照があれば、戻り値に移譲されます。
-    /// </summary>
+    // マネージドオブジェクトをネイティブ COM オブジェクトに変換します。
+    // managed が保持している参照があれば、戻り値に移譲されます。
     public static unsafe nint ToNativeOut<T>(ComRef<T>? managed, Guid* iid)
         where T : class, IUnknown
     {
@@ -109,29 +101,23 @@ internal static partial class ComObjectMarshaller
         }
     }
 
-    /// <summary>
-    /// マネージドオブジェクトを借用としてネイティブ COM オブジェクトに変換します。
-    /// ネイティブ側からの AddRef がない限りは参照カウントが0となり、オブジェクトは GC によって回収されます。
-    /// </summary>
+    // マネージドオブジェクトを借用としてネイティブ COM オブジェクトに変換します。
+    // ネイティブ側からの AddRef がない限りは参照カウントが0となり、オブジェクトは GC によって回収されます。
     internal static unsafe ComPtr ToNativeOutBorrowing<T>(T? managed)
         where T : class, IUnknown
     {
         return managed is null ? default : QueryNativeInterface(managed, GetIid<T>(), true);
     }
 
-    /// <summary>
-    /// <see cref="ToNativeOut{T}(ComRef{T}?)"/> で確保された参照を解放します。
-    /// 自動生成コードで、出力の変換後に例外が発生した場合に使用されます。
-    /// </summary>
+    // ToNativeOut{T}(ComRef{T} で確保された参照を解放します。
+    // 自動生成コードで、出力の変換後に例外が発生した場合に使用されます。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void ReleaseNative(nint native)
     {
         Unsafe.As<nint, ComPtr>(ref native).ReleaseIfNotNull();
     }
 
-    /// <summary>
-    /// ネイティブ COM オブジェクト QueryInterface を実行し、必要であればマネージドオブジェクトをアンラップします。
-    /// </summary>
+    // ネイティブ COM オブジェクト QueryInterface を実行し、必要であればマネージドオブジェクトをアンラップします。
     public unsafe static T? QueryManagedInterface<T>(ComPtr native)
         where T : class, IUnknown
     {
@@ -153,9 +139,7 @@ internal static partial class ComObjectMarshaller
         return impl.CreateManagedWrapper(targetPtr);
     }
 
-    /// <summary>
-    /// ネイティブ COM オブジェクト QueryInterface を実行し、必要であればマネージドオブジェクトをアンラップします。
-    /// </summary>
+    // ネイティブ COM オブジェクト QueryInterface を実行し、必要であればマネージドオブジェクトをアンラップします。
     public unsafe static bool TryQueryManagedInterface<T>(ComPtr native, [NotNullWhen(true)] out T? result)
         where T : class, IUnknown
     {
@@ -185,10 +169,8 @@ internal static partial class ComObjectMarshaller
         return true;
     }
 
-    /// <summary>
-    /// ネイティブ COM オブジェクトをマネージドオブジェクトに変換します。
-    /// <paramref name="native"/> の参照カウントは変化せず、この変換のために QueryInterface を実行して参照カウントを1確保します。
-    /// </summary>
+    // ネイティブ COM オブジェクトをマネージドオブジェクトに変換します。
+    // native の参照カウントは変化せず、この変換のために QueryInterface を実行して参照カウントを1確保します。
     public static ScopedRef<T> ToManagedIn<T>(nint native)
         where T : class, IUnknown
     {
@@ -196,10 +178,8 @@ internal static partial class ComObjectMarshaller
         return new ScopedRef<T>(QueryManagedInterface<T>(comPtr));
     }
 
-    /// <summary>
-    /// ネイティブ COM オブジェクトをマネージドオブジェクトに変換します。
-    /// <paramref name="native"/> が保持している参照があれば、戻り値に移譲されます。
-    /// </summary>
+    // ネイティブ COM オブジェクトをマネージドオブジェクトに変換します。
+    // native が保持している参照があれば、戻り値に移譲されます。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static ComRef<T>? ToManagedOut<T>(nint native)
         where T : class, IUnknown

@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using VpBridge.Interop;
 
 namespace VpBridge;
 
@@ -40,9 +41,7 @@ public sealed class ComRef<T> : IDisposable
 /// </summary>
 public static class ComRef
 {
-    /// <summary>
-    /// あらかじめ参照カウントを取得した COM オブジェクトをラップします。
-    /// </summary>
+    // あらかじめ参照カウントを取得した COM オブジェクトをラップします。
     [return: NotNullIfNotNull(nameof(value))]
     internal static ComRef<T>? Wrap<T>(T? value)
         where T : class, IUnknown
@@ -63,6 +62,18 @@ public static class ComRef
     {
         (value as NativeIUnknown)?.AddRef();
         return value is null ? null : new(value);
+    }
+
+    /// <summary>
+    /// Returns the pointer to the native COM object that references the managed object.
+    /// </summary>
+    /// <typeparam name="T">The COM interface type.</typeparam>
+    /// <param name="value">The managed object to convert.</param>
+    /// <returns>Pointer to the native COM object.</returns>
+    public static nint ExportToNative<T>(this ComRef<T> value)
+        where T : class, IUnknown
+    {
+        return ComObjectMarshaller.ToNativeOut(value);
     }
 }
 

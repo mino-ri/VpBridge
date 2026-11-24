@@ -1,3 +1,5 @@
+using VpBridge.Interop;
+
 namespace VpBridge;
 
 /// <summary>
@@ -15,10 +17,10 @@ public class AudioPluginFactory(PFactoryInfo factoryInfo) : IPluginFactory3
     /// </summary>
     /// <typeparam name="T">A class exposed to the host.</typeparam>
     public void Register<T>()
-        where T : class, IUnknown, IPluginClassInfoProvider<T>
+        where T : class, IUnknown, IPluginClassInfoProvider<T>, new()
     {
         var info = T.ClassInfo;
-        _classInfoMap.Add(info._pClassInfo.Cid, T.Create);
+        _classInfoMap.Add(info._pClassInfo.Cid, static () => new T());
         _classInfos.Add(info);
     }
 
@@ -90,12 +92,6 @@ public interface IPluginClassInfoProvider<T>
     where T : class, IUnknown, IPluginClassInfoProvider<T>
 {
     /// <summary>
-    /// Creates a new instance.
-    /// </summary>
-    /// <returns>A new instance.</returns>
-    abstract static T Create();
-
-    /// <summary>
     /// Gets <see cref="PluginClassInfo"/> of this class.
     /// </summary>
     abstract static PluginClassInfo ClassInfo { get; }
@@ -116,17 +112,10 @@ public class PluginClassInfo
     /// <summary>
     /// Creates a new instance.
     /// </summary>
-    /// <param name="classId">Unique Guid of the class.</param>
-    /// <param name="category">Plugin category.</param>
-    /// <param name="name">Plugin name.</param>
-    public PluginClassInfo(Guid classId, PluginCategory category, string name)
+    public PluginClassInfo()
     {
         Cardinality = ClassCardinality.ManyInstances;
-        ClassId = classId;
-        Category = category;
-        Name = name;
-        Vendor = "";
-        Version = "";
+        Version = "1.0.0";
         _pClassInfo.SetDefaultSdkVersion();
         _pClassInfoW.SetDefaultSdkVersion();
     }
@@ -136,13 +125,14 @@ public class PluginClassInfo
     /// <summary>
     /// Gets the unique identifier of the class.
     /// </summary>
-    public Guid ClassId
+    public required Guid ClassId
     {
-        get => _pClassInfo.Cid;
-        private init
+        get;
+        init
         {
-            _pClassInfo.Cid = value;
-            _pClassInfoW.Cid = value;
+            field = value;
+            _pClassInfo.Cid = value.CrossPlatform();
+            _pClassInfoW.Cid = value.CrossPlatform();
         }
     }
 
@@ -162,10 +152,10 @@ public class PluginClassInfo
     /// <summary>
     /// Gets the class category.
     /// </summary>
-    public PluginCategory Category
+    public required PluginCategory Category
     {
         get;
-        private init
+        init
         {
             field = value;
             _pClassInfo.Category = value;
@@ -176,10 +166,10 @@ public class PluginClassInfo
     /// <summary>
     /// Gets the class name.
     /// </summary>
-    public string Name
+    public required string Name
     {
         get;
-        private init
+        init
         {
             field = value;
             _pClassInfo.Name = value;
@@ -217,7 +207,7 @@ public class PluginClassInfo
     /// <summary>
     /// Gets or initializes the vendor name. Empty by default.
     /// </summary>
-    public string Vendor
+    public required string Vendor
     {
         get;
         init

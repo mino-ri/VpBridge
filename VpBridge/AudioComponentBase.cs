@@ -1,3 +1,5 @@
+using VpBridge.Interop;
+
 namespace VpBridge;
 
 /// <summary>
@@ -5,6 +7,8 @@ namespace VpBridge;
 /// </summary>
 public abstract class AudioComponentBase : AudioPluginBase, IComponent
 {
+    private Guid? _controllerClassId;
+
     /// <summary>
     /// Gets the class identifier of the edit controller associated with this component.
     /// </summary>
@@ -64,7 +68,7 @@ public abstract class AudioComponentBase : AudioPluginBase, IComponent
 
     HResult IComponent.GetControllerClassId(out Guid classId)
     {
-        classId = ControllerClassId;
+        classId = (_controllerClassId ??= ControllerClassId.CrossPlatform());
         return HResult.Ok;
     }
 

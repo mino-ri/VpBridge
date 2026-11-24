@@ -5,6 +5,7 @@
     <File Path="README.md" />
   </Folder>
   <Project Path="VpBridge.CodeGen/VpBridge.CodeGen.csproj" />
+  <Project Path="VpBridge.Sample/VpBridge.Sample.csproj" Id="2a6fb875-38cb-41cf-b035-331966a8d0f4" />
   <Project Path="VpBridge.SourceGen/VpBridge.SourceGen.csproj" Id="8d93fb0e-5d7d-41de-b39d-a9f1725c9d75" />
   <Project Path="VpBridge/VpBridge.csproj" />
 </Solution>

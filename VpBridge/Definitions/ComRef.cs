@@ -70,7 +70,7 @@ public static class ComRef
     /// <typeparam name="T">The COM interface type.</typeparam>
     /// <param name="value">The managed object to convert.</param>
     /// <returns>Pointer to the native COM object.</returns>
-    public static nint ExportToNative<T>(this ComRef<T> value)
+    public static nint ExportToNative<T>(this ComRef<T>? value)
         where T : class, IUnknown
     {
         return ComObjectMarshaller.ToNativeOut(value);

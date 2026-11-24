@@ -103,7 +103,7 @@ public class AudioModel(string name, int programListId = UnitInfo.NoProgramListI
     /// Load the parameter changes into the model.
     /// </summary>
     /// <param name="processData">The process data passed from <see cref="AudioProcessorBase.Process(in ProcessData)"/>.</param>
-    public void LoadModel(in ProcessData processData)
+    public void LoadState(in ProcessData processData)
     {
         IContainer<uint, IAudioParameter> container = this;
 

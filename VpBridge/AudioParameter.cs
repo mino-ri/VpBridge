@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.CompilerServices;
 
 namespace VpBridge;
 
@@ -104,17 +105,9 @@ public abstract class AudioParameter : IAudioParameter
     double IAudioParameter.NormalizedValue
     {
         get => _normalizedValue;
-        set
-        {
-            if (_normalizedValue != value)
-            {
-                _normalizedValue = value;
-                OnNormalizedValueChanged(value);
-                ValueChanged?.Invoke(this, value);
-                AudioUnit.OnParameterValueChanged(this, value);
-            }
-        }
+        set => SetNormalizedValue(PlainToNormalized(NormalizedToPlain(value)));
     }
+
 
     /// <summary>
     /// Called when <see cref="IAudioParameter.NormalizedValue"/> or <see cref="PlainValue"/> is changed,
@@ -136,9 +129,20 @@ public abstract class AudioParameter : IAudioParameter
             var newNormalized = PlainToNormalized(value);
             if (_normalizedValue != newNormalized)
             {
-                ((IAudioParameter)this).NormalizedValue = newNormalized;
+                SetNormalizedValue(newNormalized);
                 AudioModel.PerformEdit(this, newNormalized);
             }
+        }
+    }
+
+    private void SetNormalizedValue(double value)
+    {
+        if (_normalizedValue != value)
+        {
+            _normalizedValue = value;
+            OnNormalizedValueChanged(value);
+            ValueChanged?.Invoke(this, value);
+            AudioUnit.OnParameterValueChanged(this, value);
         }
     }
 
@@ -283,10 +287,26 @@ public class ContinuousAudioParameter(
     double maximum,
     string shortTitle = "",
     string units = "",
+    byte digitCount = 4,
     ParameterFlags flags = ParameterFlags.CanAutomate)
     : AudioParameter(audioUnit, id, title, defaultPlainValue, shortTitle, units, 0, flags), IAudioParameter<double>
 {
     private readonly double _range = EnforceRange(minimum, maximum);
+    private readonly int _digitCount = digitCount;
+    private readonly string _format = digitCount switch
+    {
+        0 => "F0",
+        1 => "F1",
+        2 => "F2",
+        3 => "F3",
+        4 => "F4",
+        5 => "F5",
+        6 => "F6",
+        7 => "F7",
+        8 => "F8",
+        9 => "F9",
+        var d => $"F{d}",
+    };
 
     /// <summary>
     /// Minimum plain value.
@@ -300,7 +320,7 @@ public class ContinuousAudioParameter(
 
     /// <inheritdoc />
     public double Value
-    { 
+    {
         get => PlainValue;
         set => PlainValue = value;
     }
@@ -315,13 +335,20 @@ public class ContinuousAudioParameter(
     /// <inheritdoc />
     public override double NormalizedToPlain(double normalizedValue)
     {
-        return normalizedValue * _range + Minimum;
+        return Math.Round(normalizedValue * _range + Minimum, _digitCount);
     }
 
     /// <inheritdoc />
     public override double PlainToNormalized(double plainValue)
     {
-        return Math.Clamp((plainValue - Minimum) / _range, 0.0, 1.0);
+        return Math.Clamp((Math.Round(plainValue, _digitCount) - Minimum) / _range, 0.0, 1.0);
+    }
+
+    /// <inheritdoc />
+    public override string ToStringValue(double normalizedValue)
+    {
+        var plain = NormalizedToPlain(normalizedValue);
+        return plain.ToString(_format, CultureInfo.InvariantCulture);
     }
 }
 

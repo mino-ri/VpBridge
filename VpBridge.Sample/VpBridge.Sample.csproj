@@ -30,6 +30,7 @@
   
   <ItemGroup>
     <ProjectReference Include="..\VpBridge\VpBridge.csproj" />
+    <ProjectReference Include="..\VpBridge.ModelGenerator\VpBridge.ModelGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <Target Name="RenameNativeBinaryToVst3" AfterTargets="CopyNativeBinary">

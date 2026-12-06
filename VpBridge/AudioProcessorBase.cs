@@ -3,7 +3,7 @@ namespace VpBridge;
 /// <summary>
 /// Provides a base implementation of <see cref="IAudioProcessor"/> and <see cref="IProcessContextRequirements"/>.
 /// </summary>
-public abstract class AudioProcessorBase : AudioComponentBase, IAudioProcessor, IProcessContextRequirements, IAudioPresentationLatency
+public abstract class AudioProcessorBase : AudioComponentBase, IAudioProcessor, IProcessContextRequirements, IAudioPresentationLatency, IProgramListData
 {
     private ProcessSetup _processSetup;
 
@@ -101,6 +101,31 @@ public abstract class AudioProcessorBase : AudioComponentBase, IAudioProcessor, 
         return true;
     }
 
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="listId">The program list identifier.</param>
+    /// <returns><see langword="true"/> if the program list exists; otherwise, <see langword="false"/>.</returns>
+    public virtual bool IsProgramDataSupported(int listId) => false;
+
+    /// <summary>
+    /// Called when the host gets the state of the program data.
+    /// </summary>
+    /// <param name="listId">The program list identifier.</param>
+    /// <param name="programIndex">The index of the program.</param>
+    /// <param name="data">The stream to write to.</param>
+    /// <returns><see langword="true"/> if the program list exists; otherwise, <see langword="false"/>.</returns>
+    public virtual bool TryGetProgramData(int listId, int programIndex, IBStream data) => false;
+
+    /// <summary>
+    /// Called when the host replaces the state of the program data.
+    /// </summary>
+    /// <param name="listId">The program list identifier.</param>
+    /// <param name="programIndex">The index of the program.</param>
+    /// <param name="data">The stream to read from.</param>
+    /// <returns><see langword="true"/> if the program list exists; otherwise, <see langword="false"/>.</returns>
+    public virtual bool TrySetProgramData(int listId, int programIndex, IBStream data) => false;
+
     HResult IAudioProcessor.Process(in ProcessData data)
     {
         Process(in data);
@@ -151,5 +176,20 @@ public abstract class AudioProcessorBase : AudioComponentBase, IAudioProcessor, 
     {
         BusContainer.GetAudioBus(dir, busIndex).SpeakerLatencySamples = latencyInSamples;
         return HResult.Ok;
+    }
+
+    HResult IProgramListData.ProgramDataSupported(int listId)
+    {
+        return HResult.FromBool(IsProgramDataSupported(listId));
+    }
+
+    HResult IProgramListData.GetProgramData(int listId, int programIndex, IBStream data)
+    {
+        return HResult.FromBool(TryGetProgramData(listId, programIndex, data));
+    }
+
+    HResult IProgramListData.SetProgramData(int listId, int programIndex, IBStream data)
+    {
+        return HResult.FromBool(TrySetProgramData(listId, programIndex, data));
     }
 }

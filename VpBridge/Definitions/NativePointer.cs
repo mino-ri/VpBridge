@@ -7,7 +7,7 @@ namespace VpBridge;
 /// </summary>
 /// <typeparam name="T">Pointer type.</typeparam>
 public unsafe readonly ref struct NullableRef<T>
-    where T : unmanaged
+    where T : unmanaged, allows ref struct
 {
     internal readonly T* _ptr;
 
@@ -82,7 +82,7 @@ public unsafe readonly ref struct NullableRef<T>
 /// </summary>
 /// <typeparam name="T">Pointer type.</typeparam>
 public unsafe readonly ref struct NullableIn<T>
-    where T : unmanaged
+    where T : unmanaged, allows ref struct
 {
     private readonly T* _ptr;
 

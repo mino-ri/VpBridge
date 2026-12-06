@@ -1,3 +1,5 @@
+using System.Collections;
+
 namespace VpBridge;
 
 partial struct AudioBusBuffers
@@ -113,6 +115,11 @@ partial struct ProcessData
 partial struct ParameterChanges
 {
     /// <summary>
+    /// Gets the number of elements in the collection.
+    /// </summary>
+    public int Count => IsNull ? 0 : GetParameterCount();
+
+    /// <summary>
     /// Returns an enumerator that iterates through the parameter value queues.
     /// </summary>
     /// <returns>An enumerator for the parameter value queues.</returns>
@@ -125,7 +132,7 @@ partial struct ParameterChanges
     public ref struct Enumerator(ParameterChanges parent)
     {
         private readonly ParameterChanges _parent = parent;
-        private readonly int _count = parent.GetParameterCount();
+        private readonly int _count = parent.Count;
         private int _index = -1;
 
         /// <summary>
@@ -157,6 +164,11 @@ partial struct ParameterChanges
 partial struct ParamValueQueue
 {
     /// <summary>
+    /// Gets the number of elements in the collection.
+    /// </summary>
+    public int Count => IsNull ? 0 : GetPointCount();
+    
+    /// <summary>
     /// Returns an enumerator that iterates through the points of this queue.
     /// </summary>
     /// <returns>An enumerator for the points.</returns>
@@ -169,7 +181,7 @@ partial struct ParamValueQueue
     public ref struct Enumerator(ParamValueQueue parent)
     {
         private readonly ParamValueQueue _parent = parent;
-        private readonly int _count = parent.GetPointCount();
+        private readonly int _count = parent.Count;
         private int _index = -1;
 
         /// <summary>
@@ -210,6 +222,11 @@ partial struct ParamValueQueue
 partial struct EventList
 {
     /// <summary>
+    /// Gets the number of elements in the collection.
+    /// </summary>
+    public int Count => IsNull ? 0 : GetEventCount();
+
+    /// <summary>
     /// Returns an enumerator that iterates through the events of this list.
     /// </summary>
     /// <returns>An enumerator for the events.</returns>
@@ -222,7 +239,7 @@ partial struct EventList
     public ref struct Enumerator(EventList parent)
     {
         private readonly EventList _parent = parent;
-        private readonly int _count = parent.GetEventCount();
+        private readonly int _count = parent.Count;
         private int _index = -1;
 
         /// <summary>

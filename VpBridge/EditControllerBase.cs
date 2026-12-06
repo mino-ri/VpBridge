@@ -6,9 +6,9 @@ namespace VpBridge;
 
 /// <summary>
 /// Provides a base implementation of an edit controller
-/// (<see cref="IEditController"/>, <see cref="IEditController2"/>, <see cref="IMidiMapping"/>, <see cref="IMidiMapping2"/> and <see cref="IUnitInfo"/>).
+/// (<see cref="IEditController"/>, <see cref="IEditController2"/>, <see cref="IMidiMapping"/> and <see cref="IUnitInfo"/>).
 /// </summary>
-public abstract class EditControllerBase : AudioPluginBase, IEditController, IEditController2, IMidiMapping, IMidiMapping2, IUnitInfo
+public abstract class EditControllerBase : AudioPluginBase, IEditController, IEditController2, IMidiMapping, IUnitInfo
 {
     private ComRef<IComponentHandler>? _handler = null;
     private ComRef<IComponentHandler2>? _handler2 = null;
@@ -49,18 +49,6 @@ public abstract class EditControllerBase : AudioPluginBase, IEditController, IEd
     /// <returns>A new view, or <see langword="null"/> if not supported. The default implementation returns <see langword="null"/>.</returns>
     protected virtual IPlugView? CreateView(string name) => null;
 
-    /// <summary>
-    /// Gets the assignments of MIDI 1.0 controllers to parameters.
-    /// </summary>
-    /// <param name="direction">The bus direction.</param>
-    /// <returns>The assignments. The default implementation returns an empty span.</returns>
-    protected virtual ReadOnlySpan<Midi1ControllerParamIdAssignment> GetControllerAssignments(BusDirection direction) => [];
-    /// <summary>
-    /// Gets the assignments of MIDI 2.0 controllers to parameters.
-    /// </summary>
-    /// <param name="direction">The bus direction.</param>
-    /// <returns>The assignments. The default implementation returns an empty span.</returns>
-    protected virtual ReadOnlySpan<Midi2ControllerParamIdAssignment> GetMidi2ControllerAssignments(BusDirection direction) => [];
     /// <summary>
     /// Gets the parameter assigned to a MIDI controller.
     /// </summary>
@@ -255,28 +243,6 @@ public abstract class EditControllerBase : AudioPluginBase, IEditController, IEd
     HResult IMidiMapping.GetMidiControllerAssignment(int busIndex, short channel, ControllerNumber midiControllerNumber, out uint id)
     {
         return HResult.FromBool(TryGetMidiControllerAssignment(busIndex, channel, midiControllerNumber, out id));
-    }
-
-    HResult IMidiMapping2.GetMidi1ControllerAssignments(BusDirection direction, Span<Midi1ControllerParamIdAssignment> list)
-    {
-        GetControllerAssignments(direction).CopyTo(list);
-        return HResult.Ok;
-    }
-
-    HResult IMidiMapping2.GetMidi2ControllerAssignments(BusDirection direction, Span<Midi2ControllerParamIdAssignment> list)
-    {
-        GetMidi2ControllerAssignments(direction).CopyTo(list);
-        return HResult.Ok;
-    }
-
-    uint IMidiMapping2.GetNumMidi1ControllerAssignments(BusDirection direction)
-    {
-        return (uint)GetControllerAssignments(direction).Length;
-    }
-
-    uint IMidiMapping2.GetNumMidi2ControllerAssignments(BusDirection direction)
-    {
-        return (uint)GetMidi2ControllerAssignments(direction).Length;
     }
 
     int IEditController.GetParameterCount() => Parameters.GetAll().Length;

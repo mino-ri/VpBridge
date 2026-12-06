@@ -34,4 +34,22 @@ public abstract class ModelProcessor<TModel> : AudioProcessorBase
     {
         Model.SaveState(state);
     }
+
+    /// <inheritdoc />
+    public override bool IsProgramDataSupported(int listId)
+    {
+        return Model.TryGetProgramListById(listId, out _);
+    }
+
+    /// <inheritdoc />
+    public override bool TryGetProgramData(int listId, int programIndex, IBStream data)
+    {
+        return Model.TryGetProgramListById(listId, out var programList) && programList.TryGetProgramData(programIndex, data);
+    }
+
+    /// <inheritdoc />
+    public override bool TrySetProgramData(int listId, int programIndex, IBStream data)
+    {
+        return Model.TryGetProgramListById(listId, out var programList) && programList.TrySetProgramData(programIndex, data);
+    }
 }

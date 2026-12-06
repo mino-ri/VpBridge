@@ -1,32 +1,30 @@
+using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
+using System.Text;
+using VpBridge.Metadata;
 
 namespace VpBridge.Sample;
 
 public static partial class SampleFactory
 {
-    private static nint Factory;
-
     [UnmanagedCallersOnly(EntryPoint = "GetPluginFactory")]
     public static nint GetPluginFactory()
     {
         try
         {
             SampleLogger.WriteAccess([]);
-            if (Factory == 0)
+            var factory = new AudioPluginFactory(new PFactoryInfo
             {
-                var factory = new AudioPluginFactory(new PFactoryInfo
-                {
-                    Vendor = "Minori",
-                    Email = "hojo.origami@gmail.com",
-                    Url = "https://github.com/mino-ri/VpBridge",
-                });
-                factory.Register<SampleProcessor>();
-                factory.Register<SampleController>();
-                Factory = ((IPluginFactory)factory).Retain().ExportToNative();
-            }
+                Vendor = "Minori",
+                Email = "hojo.origami@gmail.com",
+                Url = "https://github.com/mino-ri/VpBridge",
+            });
+            factory.Register<SampleProcessor>();
+            factory.Register<SampleController>();
+            var pointer = factory.ExportToNative();
 
-            SampleLogger.WriteLog($"[return] {Factory}");
-            return Factory;
+            SampleLogger.WriteLog($"[return] {pointer}");
+            return pointer;
         }
         catch (Exception ex)
         {
@@ -36,17 +34,16 @@ public static partial class SampleFactory
     }
 }
 
-public class SampleModel : AudioModel
-{
-    public ContinuousAudioParameter VolumeParameter { get; }
+[VstModel("Sample", typeof(ISampleModel))]
+public partial class SampleModel;
 
-    public SampleModel() : base("Sample")
-    {
-        VolumeParameter = new(this, 1, "volume", 0.5, 0.0, 1.0, "vol");
-    }
+public interface ISampleModel
+{
+    [VstParameter(1, 0.5, 0.0, 1.0)]
+    double Volume { get; }
 }
 
-public class SampleController : ModelEditController<SampleModel>, IPluginClassInfoProvider<SampleController>
+public class SampleController : ModelEditController<SampleModel>, IPluginClassInfoProvider
 {
     public static PluginClassInfo ClassInfo { get; } = new()
     {
@@ -57,7 +54,7 @@ public class SampleController : ModelEditController<SampleModel>, IPluginClassIn
     };
 }
 
-public class SampleProcessor : ModelProcessor<SampleModel>, IPluginClassInfoProvider<SampleProcessor>
+public class SampleProcessor : ModelProcessor<SampleModel>, IPluginClassInfoProvider
 {
     private bool _isNoteOn;
     private double _phase = 0.0;
@@ -73,9 +70,15 @@ public class SampleProcessor : ModelProcessor<SampleModel>, IPluginClassInfoProv
 
     public override Guid ControllerClassId => SampleController.ClassInfo.ClassId;
 
-    public override void OnActivate(bool isActive) { }
+    public override void OnActivate(bool isActive)
+    {
+        SampleLogger.WriteAccess([isActive]);
+    }
 
-    protected override void OnSetup(in ProcessSetup processSetup) { }
+    protected override void OnSetup(in ProcessSetup processSetup)
+    {
+        SampleLogger.WriteAccess([processSetup.ProcessMode, processSetup.SymbolicSampleSize, processSetup.SampleRate, processSetup.MaxSamplesPerBlock]);
+    }
 
     protected override BusContainer CreateBusContainer() => new(
         eventInputBuses: [new EventBus("Event In", 16)],
@@ -83,43 +86,84 @@ public class SampleProcessor : ModelProcessor<SampleModel>, IPluginClassInfoProv
 
     protected override void Process(in ProcessData data)
     {
-        if (!IsProcessing) return;
-
-        Model.LoadState(in data);
-
-        foreach (var @event in data.InputEvents)
+        try
         {
-            switch (@event.Type)
-            {
-                case EventType.NoteOnEvent:
-                    _isNoteOn = true;
-                    break;
+            if (!IsProcessing) return;
 
-                case EventType.NoteOffEvent:
-                    _isNoteOn = false;
-                    _phase = 0.0;
-                    break;
+            Model.LoadState(in data);
+
+            foreach (var @event in data.InputEvents)
+            {
+                switch (@event.Type)
+                {
+                    case EventType.NoteOnEvent:
+                        _isNoteOn = true;
+                        break;
+
+                    case EventType.NoteOffEvent:
+                        _isNoteOn = false;
+                        _phase = 0.0;
+                        break;
+                }
+            }
+
+            var left = data.GetOutputAudioBufferAsFloat32(0, 0);
+            var right = data.GetOutputAudioBufferAsFloat32(0, 1);
+            if (_isNoteOn)
+            {
+                for (var i = 0; i < left.Length; i++)
+                {
+                    _phase += 0.0078125;
+                    _phase -= (int)_phase;
+
+                    var value = (float)(Math.Sin(_phase * 2 * Math.PI) * Model.VolumeParameter.Value);
+                    left[i] = value;
+                    right[i] = value;
+                }
+            }
+            else
+            {
+                left.Clear();
+                right.Clear();
             }
         }
-
-        var left = data.GetOutputAudioBufferAsFloat32(0, 0);
-        var right = data.GetOutputAudioBufferAsFloat32(0, 1);
-        if (_isNoteOn)
+        catch (Exception ex)
         {
-            for (var i = 0; i < left.Length; i++)
-            {
-                _phase += 0.0078125;
-                _phase -= (int)_phase;
-
-                var value = (float)(Math.Sin(_phase * 2 * Math.PI) * Model.VolumeParameter.Value);
-                left[i] = value;
-                right[i] = value;
-            }
+            SampleLogger.WriteException(ex);
         }
-        else
+    }
+
+    public override bool CanProcessSampleSize(SymbolicSampleSize symbolicSampleSize)
+    {
+        var result = base.CanProcessSampleSize(symbolicSampleSize);
+        SampleLogger.WriteAccess([symbolicSampleSize, result]);
+        return result;
+    }
+
+    public override bool TryGetRoutingInfo(in RoutingInfo inInfo, out RoutingInfo outInfo)
+    {
+        var result = base.TryGetRoutingInfo(inInfo, out outInfo);
+        SampleLogger.WriteAccess([result, inInfo.MediaType, inInfo.BusIndex, inInfo.Channel, outInfo.MediaType, outInfo.BusIndex, outInfo.Channel]);
+        return result;
+    }
+
+    public override uint LatencySamples
+    {
+        get
         {
-            left.Clear();
-            right.Clear();
+            var result = base.LatencySamples;
+            SampleLogger.WriteAccess([result]);
+            return result;
+        }
+    }
+
+    public override uint TailSamples
+    {
+        get
+        {
+            var result = (uint)ProcessSetup.SampleRate;
+            SampleLogger.WriteAccess([result]);
+            return result;
         }
     }
 }

@@ -17,7 +17,7 @@ public class AudioPluginFactory(PFactoryInfo factoryInfo) : IPluginFactory3
     /// </summary>
     /// <typeparam name="T">A class exposed to the host.</typeparam>
     public void Register<T>()
-        where T : class, IUnknown, IPluginClassInfoProvider<T>, new()
+        where T : class, IUnknown, IPluginClassInfoProvider, new()
     {
         var info = T.ClassInfo;
         _classInfoMap.Add(info._pClassInfo.Cid, static () => new T());
@@ -82,14 +82,18 @@ public class AudioPluginFactory(PFactoryInfo factoryInfo) : IPluginFactory3
     }
 
     HResult IPluginFactory3.SetHostContext(IUnknown context) => HResult.Ok;
+
+    /// <summary>
+    /// Returns the pointer to the native COM object that references the managed object.
+    /// </summary>
+    /// <returns>Pointer to the native COM object.</returns>
+    public nint ExportToNative() => ((IPluginFactory)this).Retain().ExportToNative();
 }
 
 /// <summary>
 /// Represents a type that can be registered with <see cref="AudioPluginFactory"/>.
 /// </summary>
-/// <typeparam name="T">The type itself that implements this interface.</typeparam>
-public interface IPluginClassInfoProvider<T>
-    where T : class, IUnknown, IPluginClassInfoProvider<T>
+public interface IPluginClassInfoProvider
 {
     /// <summary>
     /// Gets <see cref="PluginClassInfo"/> of this class.

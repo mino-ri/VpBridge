@@ -20,6 +20,17 @@ public interface IAudioUnit
 }
 
 /// <summary>
+/// Notifies clients that <see cref="IAudioParameter.NormalizedValue"/> or <see cref="IAudioParameter.PlainValue"/> in this unit is changed.
+/// </summary>
+public interface INotifyParameterValueChanged
+{
+    /// <summary>
+    /// Occurs when <see cref="IAudioParameter.NormalizedValue"/> or <see cref="IAudioParameter.PlainValue"/> in this unit is changed.
+    /// </summary>
+    public event UnitParameterChangedEventHandler? ParameterValueChanged;
+}
+
+/// <summary>
 /// Represents a single parameter change in <see cref="UnitParameterChangedEventHandler"/>. 
 /// </summary>
 public struct ParameterValueChange
@@ -45,14 +56,14 @@ public delegate void UnitParameterChangedEventHandler(ReadOnlySpan<ParameterValu
 /// Represents implementation of <see cref="IAudioUnit"/> for <see cref="VpBridge.AudioModel"/>.
 /// The unit is registered to <see cref="AudioModel"/> when constructed.
 /// </summary>
-public class AudioUnit : IAudioUnit, IContainer<uint, IAudioParameter>
+public class AudioUnit : IAudioUnit, IContainer<uint, IAudioParameter>, INotifyParameterValueChanged
 {
     private readonly List<AudioParameter> _parameters = [];
     private readonly Dictionary<uint, AudioParameter> _parameterMap = [];
     private readonly ParameterValueChange[] _parameterValueChanges = new ParameterValueChange[128];
     private int _parameterChangedCount;
     private bool _aggregatingParameterChanged;
-
+    
     /// <inheritdoc />
     public int UnitId => UnitInfo.Id;
 
@@ -70,7 +81,7 @@ public class AudioUnit : IAudioUnit, IContainer<uint, IAudioParameter>
     public AudioModel AudioModel { get; }
 
     /// <summary>
-    /// Occurs when <see cref="IAudioParameter.NormalizedValue"/> or <see cref="AudioParameter.PlainValue"/> in this unit is changed.
+    /// Occurs when <see cref="IAudioParameter.NormalizedValue"/> or <see cref="IAudioParameter.PlainValue"/> in this unit is changed.
     /// </summary>
     public event UnitParameterChangedEventHandler? ParameterValueChanged;
 

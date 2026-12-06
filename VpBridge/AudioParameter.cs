@@ -376,10 +376,25 @@ public class DiscreteAudioParameter(
     int stepCount,
     string shortTitle = "",
     string units = "",
+    byte digitCount = 4,
     ParameterFlags flags = ParameterFlags.CanAutomate)
     : AudioParameter(audioUnit, id, title, defaultPlainValue, shortTitle, units, stepCount, flags), IAudioParameter<double>
 {
     private readonly double _coefficient = EnforceRange(minimum, maximum) / EnforcePositive(stepCount);
+    private readonly string _format = digitCount switch
+    {
+        0 => "F0",
+        1 => "F1",
+        2 => "F2",
+        3 => "F3",
+        4 => "F4",
+        5 => "F5",
+        6 => "F6",
+        7 => "F7",
+        8 => "F8",
+        9 => "F9",
+        var d => $"F{d}",
+    };
 
     /// <summary>
     /// Minimum plain value.
@@ -427,6 +442,13 @@ public class DiscreteAudioParameter(
     public override double PlainToNormalized(double plainValue)
     {
         return Math.Clamp(Math.Round((plainValue - Minimum) / _coefficient) / StepCount, 0.0, 1.0);
+    }
+
+    /// <inheritdoc />
+    public override string ToStringValue(double normalizedValue)
+    {
+        var plain = NormalizedToPlain(normalizedValue);
+        return plain.ToString(_format, CultureInfo.InvariantCulture);
     }
 }
 

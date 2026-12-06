@@ -181,6 +181,19 @@ public class AudioProgramList : IAudioProgramList
         _programs[programIndex].SetParameterValues(data);
         return true;
     }
+
+    /// <summary>
+    /// Writes the normalized values of all parameters in the program list to a stream.
+    /// </summary>
+    /// <param name="programIndex">The index of the program.</param>
+    /// <param name="data">The stream to write to.</param>
+    /// <returns><see langword="true"/> if the data was written; <see langword="false"/> if <paramref name="programIndex"/> is out of range.</returns>
+    public virtual bool TryGetProgramData(int programIndex, IBStream data)
+    {
+        if ((uint)programIndex >= (uint)_programs.Length) return false;
+        _programs[programIndex].GetParameterValues(data);
+        return true;
+    }
 }
 
 /// <summary>
@@ -218,6 +231,18 @@ public class AudioProgram(string name)
     }
 
     /// <summary>
+    /// Sets the current values of parameters in a program.
+    /// </summary>
+    /// <param name="parameters">The parameters</param>
+    public void AddRange(ReadOnlySpan<IAudioParameter> parameters)
+    {
+        foreach (var parameter in parameters)
+        {
+            _parameterValues.Add(parameter.ParameterId, parameter.NormalizedValue);
+        }
+    }
+
+    /// <summary>
     /// Gets or sets the plain value of a parameter in a program.
     /// </summary>
     /// <param name="parameter">The parameter.</param>
@@ -244,6 +269,29 @@ public class AudioProgram(string name)
                 _parameterValues[entry.ParameterId] = entry.Value;
             }
         }
+    }
+
+    /// <summary>
+    /// Writes the normalized values of all parameters to a stream.
+    /// </summary>
+    /// <param name="output">The stream to write to.</param>
+    public void GetParameterValues(IBStream output)
+    {
+        var size = _parameterValues.Count;
+        Span<AudioUnit.StateEntry> entrySpan = size > 21 ? new AudioUnit.StateEntry[size] : stackalloc AudioUnit.StateEntry[size];
+
+        var i = 0;
+        foreach (var entry in _parameterValues)
+        {
+            entrySpan[i] = new()
+            {
+                ParameterId = entry.Key,
+                Value = entry.Value,
+            };
+            i++;
+        }
+
+        output.WriteAll(entrySpan);
     }
 
     /// <summary>

@@ -69,6 +69,27 @@ public class AudioModel(string name, int programListId = UnitInfo.NoProgramListI
     }
 
     /// <summary>
+    /// Notifies the host that editing of parameters begins. Has no effect if this has no edit controller.
+    /// </summary>
+    /// <returns>
+    /// If the value change completes immediately, dispose this object after the value has been changed.
+    /// Otherwise, call <see cref="EndGroupEdit"/> later.
+    /// </returns>
+    public GroupEditing BeginGroupEdit()
+    {
+        _controller?.BeginGroupEdit();
+        return new(this);
+    }
+
+    /// <summary>
+    /// Notifies the host that editing of parameters ends. Has no effect if this has no edit controller.
+    /// </summary>
+    public void EndGroupEdit()
+    {
+        _controller?.EndGroupEdit();
+    }
+
+    /// <summary>
     /// Requests the host to restart the component. Has no effect if this has no edit controller.
     /// </summary>
     /// <param name="flags">The reasons of the restart.</param>
@@ -180,5 +201,19 @@ public class AudioModel(string name, int programListId = UnitInfo.NoProgramListI
 
         value = default;
         return false;
+    }
+
+    /// <summary>
+    /// When disposing, calls <see cref="EndGroupEdit"/>.
+    /// </summary>
+    public readonly ref struct GroupEditing(AudioModel model)
+    {
+        /// <summary>
+        /// Calls <see cref="EndGroupEdit"/>.
+        /// </summary>
+        public readonly void Dispose()
+        {
+            model.EndGroupEdit();
+        }
     }
 }

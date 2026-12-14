@@ -9,8 +9,6 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <InformationalVersion>1.0.0</InformationalVersion>
-    <VersionPrefix>1.0.0</VersionPrefix>
     <Authors>mino-ri</Authors>
     <Copyright>© 2026 mino-ri</Copyright>
 

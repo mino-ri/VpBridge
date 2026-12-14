@@ -7,7 +7,7 @@ on:
 
 jobs:
   publish:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       id-token: write
@@ -27,7 +27,7 @@ jobs:
         shell: bash
         run: |
           for project in VpBridge/VpBridge.csproj VpBridge.ModelGenerator/VpBridge.ModelGenerator.csproj; do
-            dotnet pack "$project" -c Release -o nupkg \
+            dotnet pack "$project" -c Release -o "$GITHUB_WORKSPACE/nupkg" \
               -p:Version=${{ steps.version.outputs.version }} \
               -p:InformationalVersion=${{ steps.version.outputs.version }}
           done
@@ -41,4 +41,4 @@ jobs:
 
       - name: Push
         shell: bash
-        run: dotnet nuget push "nupkg/*.nupkg" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+        run: dotnet nuget push "$GITHUB_WORKSPACE/nupkg/*.nupkg" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate

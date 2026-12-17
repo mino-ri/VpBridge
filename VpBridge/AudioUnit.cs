@@ -120,7 +120,11 @@ public class AudioUnit : IAudioUnit, IContainer<uint, IAudioParameter>, INotifyP
     /// <param name="state">The stream to read from.</param>
     public virtual void LoadState(IBStream state)
     {
-        var entrySpan = state.ReadAll(stackalloc StateEntry[21]);
+        Span<int> lengthSpan = stackalloc int[1];
+        state.ReadBlock(lengthSpan);
+        var length = lengthSpan[0];
+        Span<StateEntry> entrySpan = length <= 21 ? stackalloc StateEntry[length] : new StateEntry[length];
+        state.ReadBlock(entrySpan);
         var wasLoadingState = AudioModel.IsLoadingState;
         AudioModel.IsLoadingState = true;
         try
@@ -158,7 +162,8 @@ public class AudioUnit : IAudioUnit, IContainer<uint, IAudioParameter>, INotifyP
             };
         }
 
-        state.WriteAll(entrySpan);
+        state.WriteBlock([entrySpan.Length]);
+        state.WriteBlock(entrySpan);
     }
 
     /// <summary>

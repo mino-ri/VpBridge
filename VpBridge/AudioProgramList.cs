@@ -262,7 +262,12 @@ public class AudioProgram(string name)
     {
         _parameterValues.Clear();
 
-        foreach (var entry in data.ReadAll(stackalloc AudioUnit.StateEntry[21]))
+        Span<int> lengthSpan = stackalloc int[1];
+        data.ReadBlock(lengthSpan);
+        var length = lengthSpan[0];
+        Span<AudioUnit.StateEntry> entrySpan = length <= 21 ? stackalloc AudioUnit.StateEntry[length] : new AudioUnit.StateEntry[length];
+        data.ReadBlock(entrySpan);
+        foreach (var entry in entrySpan)
         {
             if (double.IsFinite(entry.Value))
             {
@@ -291,7 +296,8 @@ public class AudioProgram(string name)
             i++;
         }
 
-        output.WriteAll(entrySpan);
+        output.WriteBlock([entrySpan.Length]);
+        output.WriteBlock(entrySpan);
     }
 
     /// <summary>

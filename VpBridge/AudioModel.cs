@@ -21,7 +21,7 @@ public class AudioModel(string name, int programListId = UnitInfo.NoProgramListI
     /// <summary>
     /// Gets whether <see cref="AudioUnit.LoadState(IBStream)"/> of a unit in this model is in progress.
     /// </summary>
-    internal bool IsLoadingState { get; set; }
+    internal protected bool IsLoadingState { get; set; }
 
     internal void SetController(EditControllerBase? controller)
     {

@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace VpBridge;
@@ -14,7 +13,7 @@ public static class ByteStreamExtensions
     /// <typeparam name="T">The type of the data block.</typeparam>
     /// <param name="stream">The stream for writing data.</param>
     /// <param name="span">The data block to be written to.</param>
-    public static void WriteAll<T>(this IBStream stream, ReadOnlySpan<T> span)
+    public static void WriteBlock<T>(this IBStream stream, ReadOnlySpan<T> span)
         where T : struct
     {
         var bytes = MemoryMarshal.AsBytes(span);
@@ -32,14 +31,10 @@ public static class ByteStreamExtensions
     /// </summary>
     /// <typeparam name="T">The type of the data block.</typeparam>
     /// <param name="stream">The stream for reading data.</param>
-    /// <param name="stackBuffer">The pre-allocated buffer. If the data read exceeds this size, a new array is allocated.</param>
-    /// <returns>The data block that has been read.</returns>
-    public static Span<T> ReadAll<T>(this IBStream stream, Span<T> stackBuffer)
+    /// <param name="span">Data block where the read data is written.</param>
+    public static void ReadBlock<T>(this IBStream stream, Span<T> span)
         where T : struct
     {
-        var tSize = Unsafe.SizeOf<T>();
-        var length = stream.GetLength() / tSize;
-        var span = length > stackBuffer.Length ? new T[length] : stackBuffer;
         var bytes = MemoryMarshal.AsBytes(span);
         var totalReadBytes = 0;
         while (totalReadBytes < bytes.Length)
@@ -49,8 +44,6 @@ public static class ByteStreamExtensions
             if (read <= 0) break;
             totalReadBytes += read;
         }
-
-        return span[..(totalReadBytes / tSize)];
     }
 
     /// <summary>

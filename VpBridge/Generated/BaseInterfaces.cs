@@ -72,7 +72,7 @@ public partial interface IBStream : IUnknown
 public partial interface IPluginBase : IUnknown
 {
 
-    HResult Initialize(IHostApplication context);
+    HResult Initialize([MarshalBy(typeof(QueryInterfaceMarshaller<IHostApplication>))] IHostApplication context);
 
     HResult Terminate();
 }
@@ -117,7 +117,7 @@ public partial interface IPluginFactory3 : IPluginFactory2
 
     HResult GetClassInfoUnicode(int index, out PClassInfoW info);
 
-    HResult SetHostContext(IUnknown context);
+    HResult SetHostContext([MarshalBy(typeof(QueryInterfaceMarshaller<IUnknown>))] IUnknown context);
 }
 
 /// <summary>

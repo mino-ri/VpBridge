@@ -169,30 +169,54 @@ internal static partial class ComObjectMarshaller
         return true;
     }
 
-    // ネイティブ COM オブジェクトをマネージドオブジェクトに変換します。
-    // native の参照カウントは変化せず、この変換のために QueryInterface を実行して参照カウントを1確保します。
+    // 既に T 型のインターフェイスポインターであることが分かっているネイティブ COM オブジェクトを、QueryInterface せずにマネージドオブジェクトに変換します。
+    // native が保持している参照は、戻り値に移譲されます。
+    // QueryInterface が別のオブジェクトを返す実装 (VST3 SDK の ReadOnlyBStream は元のストリームを返す) があるため、渡されたポインターをそのまま使います。
+    private unsafe static T? WrapTypedInterface<T>(ComPtr native)
+        where T : class, IUnknown
+    {
+        var impl = Typed<T>.Implementation ?? throw new NotSupportedException($"{typeof(T).Name} is not supported.");
+
+        if (native.IsNull) return null;
+
+        if (native.GetVtbl<IUnknownVtbl>() == impl.ManagedVtbl)
+        {
+            var managed = native.GetManaged<T>();
+            // COM 参照としては残さないため Release する
+            native.Release();
+            return managed;
+        }
+
+        return impl.CreateManagedWrapper(native);
+    }
+
+    // T 型のネイティブ COM オブジェクトをマネージドオブジェクトに変換します。
+    // native の参照カウントは変化せず、この変換のために参照カウントを1確保します。
     public static ScopedRef<T> ToManagedIn<T>(nint native)
+        where T : class, IUnknown
+    {
+        var comPtr = Unsafe.As<nint, ComPtr>(ref native);
+        if (!comPtr.IsNull) comPtr.AddRef();
+        return new ScopedRef<T>(WrapTypedInterface<T>(comPtr));
+    }
+
+    // ネイティブ COM オブジェクトを、QueryInterface で T 型を取得してマネージドオブジェクトに変換します。
+    // native の参照カウントは変化せず、この変換のために QueryInterface を実行して参照カウントを1確保します。
+    // ABI 上の型が T と異なるパラメーター (IPluginBase.initialize の FUnknown* など) に使います。
+    public static ScopedRef<T> ToManagedInByQueryInterface<T>(nint native)
         where T : class, IUnknown
     {
         var comPtr = Unsafe.As<nint, ComPtr>(ref native);
         return new ScopedRef<T>(QueryManagedInterface<T>(comPtr));
     }
 
-    // ネイティブ COM オブジェクトをマネージドオブジェクトに変換します。
+    // T 型のネイティブ COM オブジェクトをマネージドオブジェクトに変換します。
     // native が保持している参照があれば、戻り値に移譲されます。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static ComRef<T>? ToManagedOut<T>(nint native)
         where T : class, IUnknown
     {
-        var comPtr = Unsafe.As<nint, ComPtr>(ref native);
-        try
-        {
-            return ComRef.Wrap(QueryManagedInterface<T>(comPtr));
-        }
-        finally
-        {
-            comPtr.ReleaseIfNotNull();
-        }
+        return ComRef.Wrap(WrapTypedInterface<T>(Unsafe.As<nint, ComPtr>(ref native)));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

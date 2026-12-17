@@ -306,6 +306,7 @@
       "type": "in ViewRect"
     },
     "IPluginBase.initialize.context": {
+      "attribute": "[MarshalBy(typeof(QueryInterfaceMarshaller<IHostApplication>))]",
       "type": "IHostApplication"
     },
     "IPluginFactory.createInstance._iid": {
@@ -331,6 +332,7 @@
       "type": "out PClassInfoW"
     },
     "IPluginFactory3.setHostContext.context": {
+      "attribute": "[MarshalBy(typeof(QueryInterfaceMarshaller<IUnknown>))]",
       "type": "IUnknown"
     },
     "IProcessContextRequirements.getProcessContextRequirements": {
@@ -353,6 +355,7 @@
     "IStreamSeekMode.kIBSeekEnd": "End",
     "IStreamSeekMode.kIBSeekSet": "Set",
     "ITestFactory.createTests.context": {
+      "attribute": "[MarshalBy(typeof(QueryInterfaceMarshaller<IUnknown>))]",
       "type": "IUnknown"
     },
     "ITestPlugProvider.getComponentUID": {

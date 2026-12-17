@@ -29,7 +29,7 @@ public partial interface ITest : IUnknown
 public partial interface ITestFactory : IUnknown
 {
 
-    HResult CreateTests(IUnknown context, ITestSuite parentSuite);
+    HResult CreateTests([MarshalBy(typeof(QueryInterfaceMarshaller<IUnknown>))] IUnknown context, ITestSuite parentSuite);
 }
 
 /// <summary>

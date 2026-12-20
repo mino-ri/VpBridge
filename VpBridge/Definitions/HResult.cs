@@ -111,6 +111,24 @@ public readonly struct HResult(uint value) : IEquatable<HResult>
     }
 
     /// <summary>
+    /// Throws an exception corresponding to this result code if it represents failure.
+    /// </summary>
+    /// <returns><see langword="true"/> if this represents success; otherwise, <see langword="false"/>.</returns>
+    /// <exception cref="ArgumentException">This is <see cref="InvalidArgument"/>.</exception>
+    /// <exception cref="OutOfMemoryException">This is <see cref="OutOfMemory"/>.</exception>
+    /// <exception cref="InvalidCastException">This is <see cref="NoInterface"/>.</exception>
+    /// <exception cref="COMException">This is any other failure code.</exception>
+    public bool ThrowIfFailedWithoutNotImplemented()
+    {
+        if (IsSuccess) return true;
+        if (this == NotImplemented) return false;
+
+        if (this == InvalidArgument) throw new ArgumentException("An COM exception is thrown.");
+        if (this == OutOfMemory) throw new OutOfMemoryException("An COM exception is thrown.");
+        if (this == NoInterface) throw new InvalidCastException("An COM exception is thrown.");
+        throw new COMException("An COM exception is thrown.", (int)_value);
+    }
+    /// <summary>
     /// Throws an exception if this represents failure; otherwise, converts this into a boolean.
     /// </summary>
     /// <returns><see langword="true"/> if this is <see cref="True"/>; otherwise, <see langword="false"/>.</returns>

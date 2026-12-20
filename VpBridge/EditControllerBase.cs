@@ -165,18 +165,22 @@ public abstract class EditControllerBase : AudioPluginBase, IEditController, IEd
     /// Notifies the host that a group of parameter edits begins.
     /// Has no effect if the host does not support <see cref="IComponentHandler2"/>.
     /// </summary>
-    public void BeginGroupEdit()
+    /// <returns><see langword="true"/> if the host implements StartGroupEdit; otherwise, <see langword="false"/>.</returns>
+    /// <exception cref="COMException">This is any other failure code.</exception>
+    public bool BeginGroupEdit()
     {
-        _handler2?.Value.StartGroupEdit().ThrowIfFailed();
+        return _handler2?.Value.StartGroupEdit().ThrowIfFailedWithoutNotImplemented() ?? false;
     }
 
     /// <summary>
     /// Notifies the host that a group of parameter edits ends.
     /// Has no effect if the host does not support <see cref="IComponentHandler2"/>.
     /// </summary>
-    public void EndGroupEdit()
+    /// <returns><see langword="true"/> if the host implements StartGroupEdit; otherwise, <see langword="false"/>.</returns>
+    /// <exception cref="COMException">This is any other failure code.</exception>
+    public bool EndGroupEdit()
     {
-        _handler2?.Value.FinishGroupEdit().ThrowIfFailed();
+        return _handler2?.Value.FinishGroupEdit().ThrowIfFailedWithoutNotImplemented() ?? false;
     }
 
     /// <summary>
@@ -184,9 +188,11 @@ public abstract class EditControllerBase : AudioPluginBase, IEditController, IEd
     /// Has no effect if the host does not support <see cref="IComponentHandler2"/>.
     /// </summary>
     /// <param name="state"><see langword="true"/> if there are unsaved changes; otherwise, <see langword="false"/>.</param>
-    public void SetDirty(bool state)
+    /// <returns><see langword="true"/> if the host implements StartGroupEdit; otherwise, <see langword="false"/>.</returns>
+    /// <exception cref="COMException">This is any other failure code.</exception>
+    public bool SetDirty(bool state)
     {
-        _handler2?.Value.SetDirty(state).ThrowIfFailed();
+        return _handler2?.Value.SetDirty(state).ThrowIfFailedWithoutNotImplemented() ?? false;
     }
 
     /// <inheritdoc />
